@@ -1,3 +1,181 @@
-# New repo
+# Izindlela
 
-This repo was created by a Cursor cloud agent.
+A strategic foresight portal for the Event Horizon method.
+
+**Indlela ibuzwa kwabaphambili.** The way is asked from those who have walked it.
+
+Izindlela is a pilot for trusted colleagues, collaborators and clients. It walks eight stages: Locate, Frame, Scan, Map & interpret, Explore, Envision, Design, Adapt & learn. Causal Layered Analysis (litany, systemic causes, worldview, myth and metaphor) runs through every stage. Agents sense. People judge. A probability is shown only where the causal structure is stable.
+
+The pilot opens on one example project, **South Africa 2040: inclusive growth pathways**. Seeded material is marked as example data. It is not a client finding and it is not a forecast. The World Bank series on the Scan page is a real public pull, with a cached copy from 28 November 2026 when the network is unavailable.
+
+## Run it locally
+
+Node 22 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:4179. Choose **Enter with example data**. No account and no model key are required.
+
+```bash
+npm test
+npm run build
+npm start
+```
+
+`npm start` serves the production build and the same-origin API (`/api/health`, `/api/complete`, `/api/workspace`) on port 4179.
+
+## Demo mode
+
+Demo mode is the default.
+
+- Work is stored in this browser (`localStorage`). Stars, comments, workshop notes, judgements and claims you add survive a refresh.
+- No database connection is opened.
+- No model key is shipped. The agent panel shows example records, labelled as such.
+- Settings → **Run a sensing check** stays quiet until you paste your own key. If this process has no proxy, the check explains that and leaves the example evidence in place.
+
+Reset the example work from Settings. That keeps your name and your key, and restores the seeded interactions.
+
+## Docker
+
+Demo, no database:
+
+```bash
+docker build -t izindlela .
+docker run --rm -p 4179:4179 izindlela
+```
+
+App plus Postgres 16, with `db/migrations/001_core.sql` applied on first start. The database password below is a local default. Change it before any shared or public host.
+
+```bash
+docker compose --profile full up --build
+```
+
+Then, in the app, Settings → Live services → **Save a copy**. The browser talks to `/api/workspace` on the same origin. `DATABASE_URL` stays on the server. The model key is stripped before anything is written.
+
+Do not expose `/api/workspace` or `/api/complete` to the public internet without your own access control. The demo owner id is not a credential.
+
+## Portability
+
+The screens talk to four adapters in `src/lib/adapters`. Swapping a host means replacing an adapter, not the method.
+
+| Seam | Demo | Live options |
+| --- | --- | --- |
+| Auth | Name stored in the browser | Supabase magic link when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time |
+| Storage | `localStorage` | Same-origin Postgres (`DATABASE_URL` on the Node server) or Supabase PostgREST |
+| Model | No call | Your key, via `POST /api/complete` or a Cloudflare Worker |
+| Jobs | Named, not scheduled | The same ids can be attached to Cloudflare cron or `pg_cron` later |
+
+The Postgres schema is plain SQL in `db/migrations/001_core.sql`. It uses no Supabase-only types. Row level security for Supabase is a separate file, `db/supabase/002_rls.sql`, and will not run on ordinary Postgres. A sovereign host should add its own roles and grants before the database is reachable.
+
+Exports from Settings:
+
+- JSON of the working state. Model keys are omitted, including on import.
+- CSV for signals, the claims ledger, and the systems map.
+
+The database enforces the epistemic rule on claims: a confidence value is rejected unless `structure` is `stable`.
+
+## Free deployment
+
+Use Cloudflare Pages for the front end and the Supabase free tier for Postgres and auth. Do not use Vercel Hobby: its terms are non-commercial.
+
+### Cloudflare Pages
+
+1. Push this repository to a Git host Pages can read.
+2. Create a Pages project. Build command: `npm run build`. Output directory: `dist`.
+3. Leave the Supabase variables empty for a first demo deploy. The site runs in demo mode.
+4. `public/_redirects` sends unknown paths to `index.html`, so the client router works.
+5. Pages is static. It does not run `server/serve.mjs`. The sensing proxy and the Postgres adapter are absent until you add them below.
+
+### Supabase free tier
+
+1. Create a project and choose the **EU Frankfurt** region.
+2. In the SQL editor, run `db/migrations/001_core.sql`.
+3. Run `db/supabase/002_rls.sql`.
+4. Optional: run `db/seed/example_claims.sql` if you want the example claims in the database as well as in the app. They are labelled example.
+5. On the Pages project, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then redeploy. These are publishable. **Never** put the service role key in a `VITE_` variable or in the browser.
+6. In the app, Settings → Live services can email a sign-in link and save a copy of the workspace.
+
+The anon key is visible in the built JavaScript. Row level security is what protects rows. Workspace rows are readable only by their owner. The claims ledger is readable by anyone, which is the point of a public ledger.
+
+### Bring your own key
+
+1. Deploy the worker from this repo:
+
+   ```bash
+   npx wrangler deploy
+   ```
+
+   `wrangler.toml` points at `workers/llm-proxy.js`, which uses `server/complete.mjs`. The worker forwards a prompt to the provider the user chose. It does not store the key.
+
+2. Set a Pages environment variable `VITE_LLM_PROXY_URL` to the worker origin, with no path and no trailing slash. Redeploy Pages so the value is baked into the client.
+3. Optionally set the worker variable `ALLOWED_ORIGIN` to `https://app.cuspforesight.com` once that host exists.
+4. In Settings, choose OpenAI, Anthropic, Gemini, OpenRouter, or an OpenAI-compatible base URL. Paste a key. **Run a sensing check.** The reply is labelled as evidence.
+
+Keys live in `localStorage` until you forget them. They are not written to Postgres, Supabase, or the JSON export. A shared computer is a poor place to paste a production key. The proxy refuses non-HTTPS base URLs and blocks the cloud metadata address.
+
+Docker and `npm run dev` already expose `/api/complete` on the same origin, so a worker is unnecessary there.
+
+### GitHub Pages
+
+`npm run build` also writes `dist/404.html`, which GitHub Pages uses as the single-page fallback. For a project site, build with `VITE_BASE=/your-repo-name/`. A user site at the domain root can keep the default base `/`.
+
+## From free to paid
+
+The application code does not change.
+
+- Supabase’s free project pauses after inactivity and has size and backup limits. Moving to the paid tier is a project setting, not a code change. Keep the same URL and anon key.
+- Cloudflare Workers has a free request allowance. Past that, the paid Workers plan covers the sensing proxy. The front end can stay on Pages.
+- A busier Postgres can move off Supabase to any host that can run `001_core.sql`. Point the Node server at it with `DATABASE_URL`, or keep using Supabase’s client if you stay on their API.
+
+## Sovereign or government hosting
+
+1. Build the Docker image above and run it on the client’s network.
+2. Apply `db/migrations/001_core.sql` to their Postgres. Add the roles and grants their security team requires. Do not assume the demo password.
+3. If their model gateway is OpenAI-compatible, users paste that base URL in Settings. The proxy allows an internal HTTPS host. It always blocks link-local metadata addresses.
+4. Set `VITE_LLM_PROXY_URL` only when the proxy is on a different origin. Leave it unset when the Node server and the pages share an origin.
+5. There is no telemetry in this build.
+6. Before leaving an instance, export JSON and CSV from Settings.
+
+Auth for a sovereign directory (OIDC, SAML) is the auth adapter’s next implementation. The interface is `src/lib/adapters/auth.ts`. This pilot implements the demo session and Supabase magic link.
+
+## Custom domain
+
+The intended host is `app.cuspforesight.com`. This repository does not configure DNS.
+
+1. Deploy the Pages project and confirm the `*.pages.dev` URL.
+2. In the Pages project, add the custom domain `app.cuspforesight.com`.
+3. At the DNS host for `cuspforesight.com`, add the CNAME record Cloudflare shows you. Do not guess the target.
+4. Wait until the certificate is active.
+5. Set the worker’s `ALLOWED_ORIGIN` to `https://app.cuspforesight.com`.
+6. Do this when the pilot is ready to be seen on that name. Until then, the Pages URL is enough.
+
+## Tests
+
+```bash
+npm test
+```
+
+Unit tests cover the stress-test illustration, the rule that exports omit model keys, and the World Bank payload parser. Server tests cover the refusal to call a model without a key, and the block on the metadata address.
+
+## Known gaps
+
+- Scheduled agent jobs are named and not run. Nothing in this pilot wakes up on a clock.
+- The agent panel’s four records are example findings, not live runs. A live reply appears only after a sensing check with your own key.
+- The stress-test is a linear illustration with weights chosen for the conversation. It is not an empirical model.
+- Supabase auth and row level security are implemented and not exercised against a live project in this build.
+- The region selector records an intention. It does not route traffic. The default label is EU — Frankfurt.
+- Stealth mode is a per-browser switch, not a server-side permission.
+- The systems map can be driven from the node list. The canvas itself is not a full keyboard surface.
+- A key in `localStorage` is visible to any script that runs on the page. Keep the dependency set small.
+- The only live external feed is the World Bank indicators API. There is no RSS or arXiv pull yet.
+- Demographic wording on the cohort is a directional probability (“very likely”), not a computed percentage, and no headcount is stored.
+- World Bank figures are reproduced under the Bank’s terms for that data. Attribute the series when you cite it. Access to electricity is not a measure of grid reliability, and the modelled ILO unemployment rate is not the Statistics South Africa rate.
+
+## Licence
+
+MIT. See `LICENSE`.
+
+© Marius Oosthuizen

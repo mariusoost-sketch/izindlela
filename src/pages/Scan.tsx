@@ -1,0 +1,283 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Empty, ShockMark } from '../components/Bits'
+import { Spark } from '../components/Spark'
+import { StageStrip } from '../components/StageStrip'
+import { WDI_RETRIEVED_ON } from '../data/wdi'
+import { EXAMPLE_SIGNALS, type ExampleSignal } from '../data/signals'
+import { CLA_LABEL, STEEP_LABEL, formatCalled, formatStat, hiddenLayer } from '../lib/labels'
+import { latestPoint, loadSeries, seriesHref, type LoadedSeries } from '../lib/series'
+import { usePageTitle } from '../lib/title'
+import { useApp } from '../state/app-context'
+import type { ClaLayer, Steep } from '../types'
+
+type FeedItem = {
+  id: string
+  title: string
+  summary: string
+  source: string
+  href?: string
+  dateLabel: string
+  steep: Steep
+  cla: ClaLayer
+  shock?: boolean
+  kind: 'example' | 'live' | 'cache'
+  points?: LoadedSeries['points']
+  sort: string
+}
+
+function fromExample(signal: ExampleSignal): FeedItem {
+  return {
+    id: signal.id,
+    title: signal.title,
+    summary: signal.summary,
+    source: signal.source,
+    dateLabel: formatCalled(signal.date),
+    steep: signal.steep,
+    cla: signal.cla,
+    shock: signal.shock,
+    kind: 'example',
+    sort: signal.date,
+  }
+}
+
+function fromSeries(series: LoadedSeries): FeedItem {
+  const latest = latestPoint(series)
+  const unit = series.unit === '%' ? '%' : ''
+  return {
+    id: `wb:${series.code}`,
+    title: series.name,
+    summary: `${formatStat(latest.value)}${unit} in ${latest.year}. ${series.note}`,
+    source: 'World Bank, World Development Indicators',
+    href: seriesHref(series.code),
+    dateLabel: String(latest.year),
+    steep: series.steep,
+    cla: 'litany',
+    kind: series.origin === 'live' ? 'live' : 'cache',
+    points: series.points,
+    sort: `${latest.year}-12-31`,
+  }
+}
+
+export function Scan() {
+  const { state, toggleStar, dismissSignal, restoreSignal, addComment } = useApp()
+  const [series, setSeries] = useState<LoadedSeries[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [steep, setSteep] = useState<Steep | 'all'>('all')
+  const [cla, setCla] = useState<ClaLayer | 'all'>('all')
+  const [query, setQuery] = useState('')
+  const [starredOnly, setStarredOnly] = useState(false)
+  const [shockOnly, setShockOnly] = useState(false)
+  const [showDismissed, setShowDismissed] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  usePageTitle('Scan')
+
+  useEffect(() => {
+    let cancel = false
+    loadSeries()
+      .then((items) => {
+        if (cancel) return
+        setSeries(items)
+        setFailed(items.every((item) => item.origin === 'cache'))
+      })
+      .catch(() => {
+        if (!cancel) setFailed(true)
+      })
+    return () => {
+      cancel = true
+    }
+  }, [])
+
+  const feed = useMemo(() => {
+    const live = (series ?? []).map(fromSeries)
+    return [...live, ...EXAMPLE_SIGNALS.map(fromExample)].sort((a, b) => b.sort.localeCompare(a.sort))
+  }, [series])
+
+  const hiddenCount = feed.filter((item) => hiddenLayer(item.cla, state.stealth)).length
+  const visible = feed.filter((item) => {
+    if (hiddenLayer(item.cla, state.stealth)) return false
+    const interaction = state.signals[item.id]
+    if (interaction?.dismissed && !showDismissed) return false
+    if (starredOnly && !interaction?.starred) return false
+    if (shockOnly && !item.shock) return false
+    if (steep !== 'all' && item.steep !== steep) return false
+    if (cla !== 'all' && item.cla !== cla) return false
+    if (query) {
+      const hay = `${item.title} ${item.summary} ${item.source}`.toLowerCase()
+      if (!hay.includes(query.toLowerCase())) return false
+    }
+    return true
+  })
+
+  const liveCount = series?.filter((item) => item.origin === 'live').length ?? 0
+
+  return (
+    <div>
+      <StageStrip current="scan" />
+      <header className="mt-6 max-w-3xl">
+        <p className="eyebrow">03 · Scan</p>
+        <h1 className="serif mt-2 text-4xl md:text-5xl">Scan</h1>
+        <p className="lede mt-3">Evidence from the world, tagged by STEEP and by Causal Layered Analysis. Star what the room should keep. Dismiss what it should set down. A comment is a person’s judgement.</p>
+      </header>
+      <div className="card mt-6" role="status" aria-live="polite" aria-busy={series === null}>
+        <h2 className="font-semibold">World Bank proof of concept</h2>
+        {series === null ? <p className="mt-2">Checking the World Bank API for South Africa.</p> : null}
+        {series && !failed ? (
+          <p className="mt-2">
+            {liveCount} series refreshed from the World Bank API just now.
+            {liveCount < series.length ? ` ${series.length - liveCount} stayed on the cached retrieval of ${WDI_RETRIEVED_ON}.` : ' Each card carries the official indicator name.'}
+          </p>
+        ) : null}
+        {series && failed ? (
+          <p className="mt-2">
+            The live pull did not succeed. The cached public series from {WDI_RETRIEVED_ON} is shown. No substitute figures were invented.
+          </p>
+        ) : null}
+        <p className="footnote mt-2">These numbers are evidence of the recent past. They are not a pathway to 2040. Modelled ILO unemployment is not the Statistics South Africa rate.</p>
+      </div>
+      <form className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
+        <label className="field md:col-span-2">
+          <span>Search</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Unemployment, trust, freight…" />
+        </label>
+        <label className="field">
+          <span>STEEP</span>
+          <select value={steep} onChange={(event) => setSteep(event.target.value as Steep | 'all')}>
+            <option value="all">All domains</option>
+            {Object.entries(STEEP_LABEL).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>CLA layer</span>
+          <select value={cla} onChange={(event) => setCla(event.target.value as ClaLayer | 'all')}>
+            <option value="all">All layers</option>
+            {Object.entries(CLA_LABEL).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-4">
+          <button type="button" className="btn-quiet" aria-pressed={starredOnly} onClick={() => setStarredOnly((value) => !value)}>
+            Starred
+          </button>
+          <button type="button" className="btn-quiet" aria-pressed={shockOnly} onClick={() => setShockOnly((value) => !value)}>
+            Shocks
+          </button>
+          <button type="button" className="btn-quiet" aria-pressed={showDismissed} onClick={() => setShowDismissed((value) => !value)}>
+            Show dismissed
+          </button>
+        </div>
+      </form>
+      {state.stealth && hiddenCount > 0 ? (
+        <p className="footnote mt-4">{hiddenCount} worldview or myth signals are covered while stealth mode is on.</p>
+      ) : null}
+      {visible.length === 0 ? (
+        <div className="mt-4">
+          <Empty title="Nothing in this view">
+            Every signal here is dismissed, filtered, or covered. Clear a filter, or show dismissed signals and restore one.
+          </Empty>
+        </div>
+      ) : (
+        <ol className="mt-4 grid gap-3">
+          {visible.map((item) => {
+            const interaction = state.signals[item.id] ?? { starred: false, dismissed: false, comments: [] }
+            const open = openId === item.id
+            return (
+              <li key={item.id} className="card">
+                <div className="flex flex-wrap items-center gap-2">
+                  {item.kind === 'example' ? <span className="chip">Example</span> : null}
+                  {item.kind === 'live' ? <span className="chip">Live series</span> : null}
+                  {item.kind === 'cache' ? <span className="chip">Cached series</span> : null}
+                  <span className="chip">{STEEP_LABEL[item.steep]}</span>
+                  <span className="chip">{CLA_LABEL[item.cla]}</span>
+                  {item.shock ? <ShockMark /> : null}
+                  {interaction.dismissed ? <span className="footnote">Dismissed</span> : null}
+                </div>
+                <h2 className="serif mt-3 text-2xl">{item.title}</h2>
+                <p className="mt-2 leading-relaxed">{item.summary}</p>
+                {item.points ? <Spark points={item.points} /> : null}
+                <p className="footnote mt-3">
+                  {item.dateLabel} · {item.source}
+                  {item.href ? (
+                    <>
+                      {' '}
+                      ·{' '}
+                      <a className="text-link" href={item.href} target="_blank" rel="noreferrer">
+                        Open the series
+                      </a>
+                    </>
+                  ) : null}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" className="btn-quiet" aria-pressed={interaction.starred} onClick={() => toggleStar(item.id)}>
+                    {interaction.starred ? 'Starred' : 'Star'}
+                  </button>
+                  {interaction.dismissed ? (
+                    <button type="button" className="btn-quiet" onClick={() => restoreSignal(item.id)}>
+                      Restore
+                    </button>
+                  ) : (
+                    <button type="button" className="btn-quiet" onClick={() => dismissSignal(item.id)}>
+                      Dismiss
+                    </button>
+                  )}
+                  <button type="button" className="btn-quiet" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
+                    Comments ({interaction.comments.length})
+                  </button>
+                </div>
+                {open ? <Comments id={item.id} comments={interaction.comments} onAdd={addComment} /> : null}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </div>
+  )
+}
+
+function Comments({
+  id,
+  comments,
+  onAdd,
+}: {
+  id: string
+  comments: { id: string; author: string; text: string; at: string; example?: boolean }[]
+  onAdd: (id: string, text: string) => void
+}) {
+  const [text, setText] = useState('')
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!text.trim()) return
+    onAdd(id, text)
+    setText('')
+  }
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      {comments.length === 0 ? <p className="footnote">No comments yet. A comment is a person’s judgement on this evidence.</p> : null}
+      <ul className="grid gap-3">
+        {comments.map((comment) => (
+          <li key={comment.id}>
+            <p className="footnote">
+              {comment.author} · {formatCalled(comment.at)} {comment.example ? '· Example' : null}
+            </p>
+            <p className="mt-1">{comment.text}</p>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={onSubmit} className="mt-3">
+        <label className="field">
+          <span>Comment</span>
+          <textarea value={text} onChange={(event) => setText(event.target.value)} maxLength={600} required />
+        </label>
+        <button type="submit" className="btn mt-3">
+          Add comment
+        </button>
+      </form>
+    </div>
+  )
+}

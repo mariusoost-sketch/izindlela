@@ -1,0 +1,29 @@
+# Local sovereign stack. The database password is a local default, not a production secret.
+# Demo without a database: docker build -t izindlela . && docker run --rm -p 4179:4179 izindlela
+services:
+  web:
+    profiles: ["full"]
+    build: .
+    ports:
+      - "4179:4179"
+    environment:
+      DATABASE_URL: postgres://izindlela:izindlela@db:5432/izindlela
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    profiles: ["full"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: izindlela
+      POSTGRES_PASSWORD: izindlela
+      POSTGRES_DB: izindlela
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/migrations/001_core.sql:/docker-entrypoint-initdb.d/001_core.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U izindlela -d izindlela"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

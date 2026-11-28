@@ -1,0 +1,272 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --color-navy: #1b2a4a;
+  --color-azure: #3a9fe0;
+  --color-wash: #e7f4fc;
+  --color-paper: #f3f6fa;
+  --color-line: #d5dee8;
+  --color-shock: #9e1b2e;
+  --color-cusp: #0077c8;
+}
+
+html {
+  background: #f3f6fa;
+  color: #1b2a4a;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font-sans);
+  background: #f3f6fa;
+  color: #1b2a4a;
+}
+
+::selection {
+  background: #3a9fe0;
+  color: #1b2a4a;
+}
+
+:focus-visible {
+  outline: 2px solid #0077c8;
+  outline-offset: 2px;
+}
+
+::placeholder {
+  color: #4a5b74;
+  opacity: 1;
+}
+
+@layer components {
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+.eyebrow {
+  color: #4a5b74;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lede {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.footnote {
+  color: #4a5b74;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #d5dee8;
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+.btn,
+.btn-quiet,
+.btn-azure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn {
+  background: #1b2a4a;
+  color: #fff;
+  border: 1px solid #1b2a4a;
+}
+
+.btn:hover {
+  background: #24365f;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: #1b2a4a;
+  border: 1px solid #d5dee8;
+}
+
+.btn-quiet:hover,
+.btn-azure:hover {
+  background: #e7f4fc;
+}
+
+.btn-azure {
+  background: #3a9fe0;
+  color: #1b2a4a;
+  border: 1px solid #3a9fe0;
+}
+
+.btn[aria-pressed="true"],
+.btn-quiet[aria-pressed="true"] {
+  background: #3a9fe0;
+  border-color: #3a9fe0;
+  color: #1b2a4a;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  background: #e7f4fc;
+  color: #1b2a4a;
+  padding: 0.12rem 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.shock-mark {
+  color: #9e1b2e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.field {
+  display: block;
+}
+
+.field span {
+  display: block;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="date"],
+input[type="search"],
+input[type="url"],
+select,
+textarea {
+  width: 100%;
+  margin-top: 0.45rem;
+  border: 1px solid #d5dee8;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #1b2a4a;
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+}
+
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+input[type="range"] {
+  accent-color: #1b2a4a;
+  width: 100%;
+  height: 2.75rem;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  background: #fff;
+  color: #1b2a4a;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.5rem;
+  z-index: 50;
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table.data th,
+table.data td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.75rem 0.6rem;
+  border-bottom: 1px solid #d5dee8;
+}
+
+table.data th {
+  color: #4a5b74;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+table.data th[scope='row'] {
+  color: #1b2a4a;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+dialog {
+  border: 1px solid #d5dee8;
+  border-radius: 1rem;
+  padding: 0;
+  color: #1b2a4a;
+  background: #f3f6fa;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: min(85dvh, 48rem);
+}
+
+dialog::backdrop {
+  background: rgb(27 42 74 / 45%);
+}
+
+.text-link {
+  color: #1b2a4a;
+  font-weight: 600;
+  text-underline-offset: 0.15em;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .shell,
+  .shell main {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body {
+    background: #fff;
+  }
+}
