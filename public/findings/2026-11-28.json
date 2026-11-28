@@ -1,13 +1,13 @@
 {
-  "retrievedAt": "2026-11-28T18:17:39.936Z",
+  "retrievedAt": "2026-11-28T19:19:22.707Z",
   "label": "Evidence",
   "llm": {
-    "status": "skipped",
-    "provider": null,
-    "model": null,
-    "detail": "GEMINI_API_KEY is not set."
+    "status": "failed",
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "detail": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
   },
-  "text": "Public series were refreshed at 2026-11-28T18:17:39.936Z. World Bank series saved: 10. UN SDG: 1. IMF: 3. Our World in Data: 2. Headlines: 8. The model step was skipped because the repository secret GEMINI_API_KEY is not set. This note is evidence of what was retrieved.",
+  "text": "The public series were refreshed at 2026-11-28T19:19:22.707Z. The model step failed, and no key was written down. The counts stand as evidence of what was retrieved.",
   "counts": {
     "worldBank": 10,
     "sdg": 1,
