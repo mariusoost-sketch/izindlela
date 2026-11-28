@@ -146,6 +146,9 @@ export function Explore() {
           The demographic structure is stable. People who will turn 15 before 2035 are already born. It is very likely — a directional probability, not a computed percentage — that a large cohort will be seeking first work through the early 2030s. Confirm the count in the UN World Population Prospects before a real project cites one.
         </p>
         <p className="mt-3 leading-relaxed">The sliders do not move that probability. They illustrate pathways, absorption and the compact, where the structure is contested and a probability is withheld.</p>
+        <p className="footnote mt-3">
+          Links that have annual series also carry a lagged regression on the map. Where the sample is thin, the working assumption stays, and it is labelled as an assumption. International Futures (IFs) is a next step. This pilot does not call it.
+        </p>
       </section>
       <section className="mt-6">
         <h2 className="serif text-3xl">Depths of this pathway</h2>

@@ -1,0 +1,53 @@
+[
+  {
+    "edgeId": "e-school-youth",
+    "polarity": "positive",
+    "lagLabel": "medium",
+    "sourceId": "wdi:SE.SEC.ENRR",
+    "targetId": "wdi:SL.UEM.1524.ZS",
+    "proxy": "Secondary enrolment measures access to school, not the quality of the bridge into work. Youth unemployment is the World Bank modelled ILO rate."
+  },
+  {
+    "edgeId": "e-energy-invest",
+    "polarity": "positive",
+    "lagLabel": "short",
+    "sourceId": "wdi:EG.ELC.ACCS.ZS",
+    "targetId": "wdi:NY.GDP.MKTP.KD.ZG",
+    "proxy": "Electricity access is connection, not reliability. GDP growth is an outcome, not the investment decision itself."
+  },
+  {
+    "edgeId": "e-cohort-youth",
+    "polarity": "negative",
+    "lagLabel": "short",
+    "sourceId": "wdi:SP.POP.GROW",
+    "targetId": "wdi:SL.UEM.1524.ZS",
+    "proxy": "Population growth is a rough stand-in for cohort pressure. It is not the size of the youth cohort."
+  },
+  {
+    "edgeId": "e-invest-youth",
+    "polarity": "positive",
+    "lagLabel": "medium",
+    "sourceId": "wdi:NY.GDP.MKTP.KD.ZG",
+    "targetId": "wdi:SL.UEM.1524.ZS",
+    "proxy": "GDP growth stands in for productive investment. Youth unemployment is the modelled ILO rate."
+  },
+  {
+    "edgeId": "e-climate-fiscal",
+    "polarity": "negative",
+    "lagLabel": "medium",
+    "sourceId": "owid:co2",
+    "sourceFallbackId": "wdi:EN.ATM.CO2E.PC",
+    "targetId": "imf:GGXWDG_NGDP",
+    "targetFallbackId": "wdi:GC.DOD.TOTL.GD.ZS",
+    "proxy": "CO2 per person is not climate-shock pressure. General government debt is not fiscal room. Both are distant proxies."
+  },
+  {
+    "edgeId": "e-fiscal-skills",
+    "polarity": "positive",
+    "lagLabel": "medium",
+    "sourceId": "imf:GGXWDG_NGDP",
+    "sourceFallbackId": "wdi:GC.DOD.TOTL.GD.ZS",
+    "targetId": "wdi:SE.SEC.ENRR",
+    "proxy": "Debt to GDP is not fiscal room, and secondary enrolment is not the mid-skill system."
+  }
+]

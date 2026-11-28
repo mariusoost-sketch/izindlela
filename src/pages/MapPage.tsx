@@ -5,14 +5,17 @@ import { SystemMap } from '../components/SystemMap'
 import { Spark } from '../components/Spark'
 import { MAP_EDGES, MAP_NODES } from '../data/system'
 import { CLA_LABEL, STEEP_LABEL, formatStat } from '../lib/labels'
+import type { LinkEstimate } from '../lib/published'
 import { latestPoint, loadSeries, seriesHref, type LoadedSeries } from '../lib/series'
 import { usePageTitle } from '../lib/title'
+import { usePublished } from '../lib/usePublished'
 import { useApp } from '../state/app-context'
 
 export function MapPage() {
   const { state } = useApp()
   const [selected, setSelected] = useState<{ id: string; kind: 'node' | 'edge' }>({ id: 'youth', kind: 'node' })
   const [series, setSeries] = useState<LoadedSeries[]>([])
+  const published = usePublished()
   usePageTitle('Map & interpret')
 
   useEffect(() => {
@@ -82,6 +85,7 @@ export function MapPage() {
               {edge.contested ? ' · Contested, no weight' : ''}
             </p>
             <p className="mt-3 leading-relaxed">{edge.note}</p>
+            <EstimateBlock estimate={published.bundle?.estimates?.edges.find((item) => item.edgeId === edge.id) ?? null} method={published.bundle?.estimates?.method ?? ''} ifs={published.bundle?.estimates?.ifs ?? ''} />
           </article>
         ) : (
           <article className="card">
@@ -90,6 +94,53 @@ export function MapPage() {
           </article>
         )}
       </section>
+    </div>
+  )
+}
+
+function EstimateBlock({ estimate, method, ifs }: { estimate: LinkEstimate | null; method: string; ifs: string }) {
+  if (!estimate) {
+    return <p className="footnote mt-4">The historical estimate for this link is not in the scheduled file yet. The sign and lag above are the working assumption.</p>
+  }
+  const computed = estimate.computed
+  return (
+    <div className="mt-4 border-t border-line pt-4">
+      <h3 className="font-semibold">{estimate.status === 'estimated' ? 'Historical estimate' : 'Working assumption kept'}</h3>
+      <p className="mt-2 leading-relaxed">{estimate.reason}</p>
+      {estimate.proxy ? <p className="footnote mt-2">{estimate.proxy}</p> : null}
+      {computed ? (
+        <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div>
+            <dt className="footnote">Lag</dt>
+            <dd>{computed.lagYears} year{computed.lagYears === 1 ? '' : 's'}</dd>
+          </div>
+          <div>
+            <dt className="footnote">Correlation</dt>
+            <dd>{computed.r}</dd>
+          </div>
+          <div>
+            <dt className="footnote">Beta, with standard error</dt>
+            <dd>
+              {computed.beta} ± {computed.se}
+            </dd>
+          </div>
+          <div>
+            <dt className="footnote">Sample</dt>
+            <dd>
+              {computed.n} years, {computed.fromYear}–{computed.toYear}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="footnote">Series</dt>
+            <dd>
+              {computed.source.label} → {computed.target.label}
+            </dd>
+          </div>
+        </dl>
+      ) : null}
+      <p className="mt-3">Beta is in the units of the two series. A positive beta means they rose and fell together in this sample. {estimate.probabilityNote}</p>
+      {method ? <p className="footnote mt-2">{method}</p> : null}
+      {ifs ? <p className="footnote mt-2">{ifs}</p> : null}
     </div>
   )
 }

@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom'
 import { AGENTS } from '../data/agents'
 import { stageById } from '../data/stages'
+import { usePublished } from '../lib/usePublished'
 import { useApp } from '../state/app-context'
 
 export function AgentPanel() {
   const { state } = useApp()
+  const published = usePublished()
+  const findings = published.bundle?.findings
   return (
     <div className="p-4">
       <p className="eyebrow">Agents</p>
@@ -13,6 +16,18 @@ export function AgentPanel() {
         These are example records of what each agent would bring into the room. They are not a live run. A sensing check, if you choose to make one, lives in Settings.
       </p>
       <p className="mt-3 text-sm font-semibold">Agents sense. People judge.</p>
+      {findings ? (
+        <article className="card mt-4">
+          <p className="chip">Evidence · scheduled</p>
+          <p className="footnote mt-2">{findings.retrievedAt.slice(0, 16).replace('T', ' ')} UTC</p>
+          <p className="mt-2 whitespace-pre-wrap leading-relaxed">{findings.text}</p>
+          <p className="footnote mt-2">
+            Model step: {findings.llm.status}
+            {findings.llm.model ? ` · ${findings.llm.model}` : ''}
+            {findings.llm.detail ? ` · ${findings.llm.detail}` : ''}
+          </p>
+        </article>
+      ) : null}
       {state.lastSense ? (
         <article className="card mt-4">
           <p className="chip">Latest sensing check · evidence</p>

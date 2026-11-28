@@ -1,0 +1,352 @@
+{
+  "retrievedAt": "2026-11-28T18:17:39.936Z",
+  "method": "Lagged correlation and a one-variable regression on annual observations. Lags of 0, 1, 2 and 3 years are tried. The lag with the strongest absolute correlation is reported. Beta is the change in the target per one unit of the source, at that lag. The standard error is the ordinary-least-squares error of beta.",
+  "minSample": 8,
+  "weakCorrelation": 0.25,
+  "ifs": "International Futures (IFs) is a next step. This pilot does not call it.",
+  "edges": [
+    {
+      "edgeId": "e-school-youth",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "medium"
+      },
+      "proxy": "Secondary enrolment measures access to school, not the quality of the bridge into work. Youth unemployment is the World Bank modelled ILO rate.",
+      "probability": null,
+      "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 3,
+        "r": 0.896,
+        "beta": 0.511,
+        "se": 0.051,
+        "n": 27,
+        "fromYear": 1993,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:SE.SEC.ENRR",
+          "label": "School enrollment, secondary (% gross)"
+        },
+        "target": {
+          "id": "wdi:SL.UEM.1524.ZS",
+          "label": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate)"
+        }
+      }
+    },
+    {
+      "edgeId": "e-energy-invest",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "short"
+      },
+      "proxy": "Electricity access is connection, not reliability. GDP growth is an outcome, not the investment decision itself.",
+      "probability": null,
+      "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 3,
+        "r": -0.367,
+        "beta": -0.115,
+        "se": 0.058,
+        "n": 27,
+        "fromYear": 1999,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:EG.ELC.ACCS.ZS",
+          "label": "Access to electricity (% of population)"
+        },
+        "target": {
+          "id": "wdi:NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)"
+        }
+      }
+    },
+    {
+      "edgeId": "e-cohort-youth",
+      "assumption": {
+        "polarity": "negative",
+        "lag": "short"
+      },
+      "proxy": "Population growth is a rough stand-in for cohort pressure. It is not the size of the youth cohort.",
+      "probability": null,
+      "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
+      "status": "assumed",
+      "reason": "The association in this sample is weak, so the working assumption stays in place. The estimate is still shown.",
+      "computed": {
+        "lagYears": 0,
+        "r": 0.171,
+        "beta": 3.226,
+        "se": 3.237,
+        "n": 35,
+        "fromYear": 1991,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:SP.POP.GROW",
+          "label": "Population growth (annual %)"
+        },
+        "target": {
+          "id": "wdi:SL.UEM.1524.ZS",
+          "label": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate)"
+        }
+      }
+    },
+    {
+      "edgeId": "e-invest-youth",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "medium"
+      },
+      "proxy": "GDP growth stands in for productive investment. Youth unemployment is the modelled ILO rate.",
+      "probability": null,
+      "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 1,
+        "r": -0.415,
+        "beta": -1.199,
+        "se": 0.457,
+        "n": 35,
+        "fromYear": 1991,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)"
+        },
+        "target": {
+          "id": "wdi:SL.UEM.1524.ZS",
+          "label": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate)"
+        }
+      }
+    },
+    {
+      "edgeId": "e-climate-fiscal",
+      "assumption": {
+        "polarity": "negative",
+        "lag": "medium"
+      },
+      "proxy": "CO2 per person is not climate-shock pressure. General government debt is not fiscal room. Both are distant proxies.",
+      "probability": null,
+      "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 0,
+        "r": -0.855,
+        "beta": -18.79,
+        "se": 2.322,
+        "n": 26,
+        "fromYear": 2000,
+        "toYear": 2025,
+        "source": {
+          "id": "owid:co2",
+          "label": "CO\u2082 emissions per capita"
+        },
+        "target": {
+          "id": "imf:GGXWDG_NGDP",
+          "label": "General government gross debt"
+        }
+      }
+    },
+    {
+      "edgeId": "e-fiscal-skills",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "medium"
+      },
+      "proxy": "Debt to GDP is not fiscal room, and secondary enrolment is not the mid-skill system.",
+      "probability": null,
+      "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 0,
+        "r": 0.778,
+        "beta": 0.602,
+        "se": 0.106,
+        "n": 23,
+        "fromYear": 2000,
+        "toYear": 2023,
+        "source": {
+          "id": "imf:GGXWDG_NGDP",
+          "label": "General government gross debt"
+        },
+        "target": {
+          "id": "wdi:SE.SEC.ENRR",
+          "label": "School enrollment, secondary (% gross)"
+        }
+      }
+    },
+    {
+      "edgeId": "e-skills-youth",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "medium"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-enterprise-youth",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "short"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-energy-enterprise",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "short"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-freight-invest",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "short"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-safety-school",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "negative",
+        "lag": "short"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-safety-enterprise",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "negative",
+        "lag": "short"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-inequality-cohesion",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "negative",
+        "lag": "long"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-trust-invest",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "medium"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-cohesion-trust",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "long"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-fiscal-transition",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "medium"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-transition-cohesion",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "long"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-municipal-enterprise",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "medium"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    },
+    {
+      "edgeId": "e-municipal-trust",
+      "status": "assumed",
+      "reason": "No annual series measures both ends of this link.",
+      "assumption": {
+        "polarity": "positive",
+        "lag": "long"
+      },
+      "proxy": null,
+      "computed": null,
+      "probability": null,
+      "probabilityNote": "Probability withheld. The working assumption is not a probability."
+    }
+  ]
+}

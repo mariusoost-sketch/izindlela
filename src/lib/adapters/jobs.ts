@@ -23,10 +23,10 @@ export function listJobs(storage: 'off' | 'postgres' | 'supabase' | 'static'): S
     },
     {
       id: 'scan-digest',
-      name: 'Signal scout digest',
-      cadence: 'Weekly',
-      status: 'not-scheduled',
-      note: 'A worker would draft evidence for a person to accept. It would not publish a forecast. No worker is attached.',
+      name: 'Daily sensing',
+      cadence: 'Daily, 05:00 UTC',
+      status: 'declared',
+      note: 'GitHub Actions workflow sense.yml refreshes public series and, when the repository secret GEMINI_API_KEY is set, asks Gemini for evidence. Findings are committed as JSON. This browser does not run the job.',
     },
     {
       id: 'claims-review',

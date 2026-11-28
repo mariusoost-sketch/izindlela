@@ -20,6 +20,29 @@ The address answers after the Pages workflow on `main` has published. Until that
 
 The Pages build sets `VITE_BASE=/izindlela/` and uses hash routes, so a screen is `/izindlela/#/project`. The World Bank request runs in the browser. If it cannot, the cached series from 28 November 2026 is shown. `.github/workflows/pages.yml` publishes `dist` on every push to `main`. In the repository settings, Pages source must be **GitHub Actions**.
 
+## Daily sensing
+
+`.github/workflows/sense.yml` runs every day at 05:00 UTC, and whenever someone starts it by hand. It pulls the World Bank, the UN SDG API, the IMF DataMapper, Our World in Data, and a news RSS feed. It writes dated JSON under `public/data` and `public/findings`. The site reads those files and shows them in Scan and in the agent panel, with the retrieval time, labelled as evidence.
+
+The model step uses Gemini through `server/complete.mjs`, the same adapter as a pasted key. It reads the repository secret `GEMINI_API_KEY` and does not write it anywhere.
+
+To add the secret:
+
+1. Open the repository on GitHub.
+2. Settings → Secrets and variables → Actions.
+3. New repository secret.
+4. Name: `GEMINI_API_KEY`.
+5. Value: a key from [Google AI Studio](https://aistudio.google.com/apikey), on the Gemini free tier.
+6. Save.
+
+If the secret is missing, the job says so in `public/findings/latest.json` and still updates the public series. The default model is `gemini-2.5-flash`. A maintainer can change `GEMINI_MODEL` in the workflow. Do not put the key in a file, a commit, or a `VITE_` variable.
+
+In Settings, **Run a sensing check in this browser** loads SmolLM2 360M with WebLLM, only after the click, and only in a browser with WebGPU. That path uses no key.
+
+## What the series can support
+
+On the map, a link with annual series on both ends shows a lagged correlation and a one-variable regression: lags of 0 to 3 years, the lag with the strongest absolute correlation, beta, its standard error, and the years in the sample. If there are fewer than 8 overlapping years, or the correlation is weaker than 0.25, the working assumption stays and is labelled as an assumption. The estimate is still shown when it was computed. No probability is attached to these associations. International Futures (IFs) is a next step. This pilot does not call it.
+
 ## Run it locally
 
 Node 22 or newer.

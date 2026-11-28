@@ -1,0 +1,43 @@
+name: Daily sensing
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sense:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Refresh public evidence
+        run: node scripts/refresh-public-data.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-flash
+
+      - name: Commit dated evidence
+        run: |
+          git config user.name "izindlela-sensing"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data public/findings
+          if git diff --staged --quiet; then
+            echo "No change in the public evidence."
+          else
+            git commit -m "Refresh public evidence"
+            git push
+          fi

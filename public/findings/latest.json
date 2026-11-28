@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-11-28T18:17:39.936Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "skipped",
+    "provider": null,
+    "model": null,
+    "detail": "GEMINI_API_KEY is not set."
+  },
+  "text": "Public series were refreshed at 2026-11-28T18:17:39.936Z. World Bank series saved: 10. UN SDG: 1. IMF: 3. Our World in Data: 2. Headlines: 8. The model step was skipped because the repository secret GEMINI_API_KEY is not set. This note is evidence of what was retrieved.",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}

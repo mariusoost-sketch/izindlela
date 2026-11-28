@@ -5,7 +5,9 @@ import { StageStrip } from '../components/StageStrip'
 import { WDI_RETRIEVED_ON } from '../data/wdi'
 import { EXAMPLE_SIGNALS, type ExampleSignal } from '../data/signals'
 import { CLA_LABEL, STEEP_LABEL, formatCalled, formatStat, hiddenLayer } from '../lib/labels'
+import { latestPublished, type PublishedNewsItem } from '../lib/published'
 import { latestPoint, loadSeries, seriesHref, type LoadedSeries } from '../lib/series'
+import { usePublished } from '../lib/usePublished'
 import { usePageTitle } from '../lib/title'
 import { useApp } from '../state/app-context'
 import type { ClaLayer, Steep } from '../types'
@@ -20,7 +22,7 @@ type FeedItem = {
   steep: Steep
   cla: ClaLayer
   shock?: boolean
-  kind: 'example' | 'live' | 'cache'
+  kind: 'example' | 'live' | 'cache' | 'published' | 'headline'
   points?: LoadedSeries['points']
   sort: string
 }
@@ -58,6 +60,44 @@ function fromSeries(series: LoadedSeries): FeedItem {
   }
 }
 
+function publishedCards(bundle: ReturnType<typeof usePublished>['bundle']): FeedItem[] {
+  if (!bundle) return []
+  const cards: FeedItem[] = []
+  for (const item of bundle.series?.series ?? []) {
+    if (item.source === 'World Bank') continue
+    const latest = latestPublished(item)
+    const unit = item.unit === '%' ? '%' : item.unit ? ` ${item.unit}` : ''
+    cards.push({
+      id: item.id,
+      title: item.name,
+      summary: latest ? `${formatStat(latest.value)}${unit} in ${latest.year}. ${item.note}` : item.note,
+      source: item.source,
+      href: item.href,
+      dateLabel: latest ? String(latest.year) : bundle.series?.retrievedAt.slice(0, 10) ?? '',
+      steep: item.steep,
+      cla: 'litany',
+      kind: 'published',
+      sort: latest ? `${latest.year}-06-01` : '1990-01-01',
+    })
+  }
+  const news = bundle.news
+  news?.items.forEach((item: PublishedNewsItem, index) => {
+    cards.push({
+      id: `news-${index}-${item.title.slice(0, 24)}`,
+      title: item.title,
+      summary: `${item.source}. A headline from the scheduled pull. It is something to read, not a claim about 2040.`,
+      source: item.source,
+      href: item.link || undefined,
+      dateLabel: item.date || news.retrievedAt.slice(0, 10),
+      steep: 'political',
+      cla: 'litany',
+      kind: 'headline',
+      sort: news.retrievedAt,
+    })
+  })
+  return cards
+}
+
 export function Scan() {
   const { state, toggleStar, dismissSignal, restoreSignal, addComment } = useApp()
   const [series, setSeries] = useState<LoadedSeries[] | null>(null)
@@ -69,6 +109,7 @@ export function Scan() {
   const [shockOnly, setShockOnly] = useState(false)
   const [showDismissed, setShowDismissed] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
+  const published = usePublished()
   usePageTitle('Scan')
 
   useEffect(() => {
@@ -89,8 +130,9 @@ export function Scan() {
 
   const feed = useMemo(() => {
     const live = (series ?? []).map(fromSeries)
-    return [...live, ...EXAMPLE_SIGNALS.map(fromExample)].sort((a, b) => b.sort.localeCompare(a.sort))
-  }, [series])
+    const extra = publishedCards(published.bundle)
+    return [...extra, ...live, ...EXAMPLE_SIGNALS.map(fromExample)].sort((a, b) => b.sort.localeCompare(a.sort))
+  }, [series, published.bundle])
 
   const hiddenCount = feed.filter((item) => hiddenLayer(item.cla, state.stealth)).length
   const visible = feed.filter((item) => {
@@ -133,6 +175,19 @@ export function Scan() {
           </p>
         ) : null}
         <p className="footnote mt-2">These numbers are evidence of the recent past. They are not a pathway to 2040. Modelled ILO unemployment is not the Statistics South Africa rate.</p>
+        {published.bundle?.findings ? (
+          <div className="mt-4 border-t border-line pt-3">
+            <p className="chip">Evidence · {published.bundle.findings.retrievedAt.slice(0, 16).replace('T', ' ')} UTC</p>
+            <p className="mt-2 whitespace-pre-wrap leading-relaxed">{published.bundle.findings.text}</p>
+            <p className="footnote mt-2">
+              Model step: {published.bundle.findings.llm.status}
+              {published.bundle.findings.llm.detail ? ` · ${published.bundle.findings.llm.detail}` : ''}
+            </p>
+          </div>
+        ) : null}
+        {published.status === 'ready' && !published.bundle?.series ? (
+          <p className="footnote mt-3">The scheduled data file is not in this build yet. World Bank cards above still load in the browser, with the cached series as fallback.</p>
+        ) : null}
       </div>
       <form className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
         <label className="field md:col-span-2">
@@ -193,6 +248,8 @@ export function Scan() {
                   {item.kind === 'example' ? <span className="chip">Example</span> : null}
                   {item.kind === 'live' ? <span className="chip">Live series</span> : null}
                   {item.kind === 'cache' ? <span className="chip">Cached series</span> : null}
+                  {item.kind === 'published' ? <span className="chip">Scheduled pull</span> : null}
+                  {item.kind === 'headline' ? <span className="chip">Headline</span> : null}
                   <span className="chip">{STEEP_LABEL[item.steep]}</span>
                   <span className="chip">{CLA_LABEL[item.cla]}</span>
                   {item.shock ? <ShockMark /> : null}

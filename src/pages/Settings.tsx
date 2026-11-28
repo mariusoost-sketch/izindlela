@@ -4,6 +4,7 @@ import { PROJECT } from '../data/project'
 import { liveSession, sendMagicLink, signOutLive } from '../lib/adapters/auth'
 import { listJobs } from '../lib/adapters/jobs'
 import { runSensing, sensingPrompt } from '../lib/adapters/llm'
+import { runBrowserModel } from '../lib/webllm'
 import { pullDocument, pushDocument, readHealth, type Health } from '../lib/adapters/store'
 import { supabaseConfigured } from '../lib/adapters/supabase'
 import { buildExport, claimsCsv, download, mapCsv, signalsCsv, toPublicDocument } from '../lib/export'
@@ -33,6 +34,8 @@ export function Settings() {
   const [authMessage, setAuthMessage] = useState('')
   const [live, setLive] = useState<Session | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [localBusy, setLocalBusy] = useState(false)
+  const [localProgress, setLocalProgress] = useState('')
   usePageTitle('Settings')
 
   useEffect(() => {
@@ -140,6 +143,37 @@ export function Settings() {
           {senseError ? <p role="alert">{senseError}</p> : null}
           {!state.llm.key ? <p className="footnote">No key in this browser. The example agent records stay available.</p> : null}
         </div>
+      </section>
+
+      <section className="card mt-4">
+        <h2 className="serif text-2xl">In this browser, no key</h2>
+        <p className="mt-2 leading-relaxed">
+          A small open model, SmolLM2 360M, can run here through WebLLM. It loads only when you ask. Nothing is sent to a provider, and no key is used. The reply is evidence for the room to judge.
+        </p>
+        <button
+          type="button"
+          className="btn mt-4"
+          disabled={localBusy}
+          onClick={() => {
+            setLocalBusy(true)
+            setSenseError('')
+            void runBrowserModel(sensingPrompt(PROJECT.question), setLocalProgress).then((result) => {
+              setLocalBusy(false)
+              if (!result.ok) setSenseError(result.error)
+              else app.setLastSense(result.text, result.provider)
+            })
+          }}
+        >
+          {localBusy ? 'Loading the local model…' : 'Run a sensing check in this browser'}
+        </button>
+        {localProgress ? (
+          <p className="footnote mt-3" role="status">
+            {localProgress}
+          </p>
+        ) : null}
+        <p className="footnote mt-3">
+          The daily job on GitHub uses a different path. Add a repository secret named GEMINI_API_KEY under Settings, Secrets and variables, Actions. The workflow reads it and does not commit it. If the secret is absent, the job still refreshes the public series.
+        </p>
       </section>
 
       <section className="card mt-4">
