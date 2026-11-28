@@ -1,5 +1,4 @@
 import type { DraftItem } from './projects'
-import type { StageId } from '../types'
 
 export type SuggestPhase = 'drafting' | 'ready' | 'raw' | 'error' | 'no-key'
 
@@ -18,7 +17,7 @@ const records = new Map<string, SuggestRecord>()
 const running = new Set<string>()
 const listeners = new Set<() => void>()
 
-function slot(projectId: string, stage: StageId): string {
+function slot(projectId: string, stage: string): string {
   return `${projectId}:${stage}`
 }
 
@@ -31,25 +30,25 @@ export function subscribeSuggest(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export function readSuggest(projectId: string, stage: StageId): SuggestRecord | null {
+export function readSuggest(projectId: string, stage: string): SuggestRecord | null {
   return records.get(slot(projectId, stage)) ?? null
 }
 
-export function isSuggesting(projectId: string, stage: StageId): boolean {
+export function isSuggesting(projectId: string, stage: string): boolean {
   return running.has(slot(projectId, stage))
 }
 
-function write(projectId: string, stage: StageId, record: SuggestRecord): void {
+function write(projectId: string, stage: string, record: SuggestRecord): void {
   records.set(slot(projectId, stage), record)
   publish()
 }
 
-export function clearSuggest(projectId: string, stage: StageId): void {
+export function clearSuggest(projectId: string, stage: string): void {
   records.delete(slot(projectId, stage))
   publish()
 }
 
-export function updateSuggestItems(projectId: string, stage: StageId, items: DraftItem[]): void {
+export function updateSuggestItems(projectId: string, stage: string, items: DraftItem[]): void {
   const current = records.get(slot(projectId, stage))
   if (!current) return
   write(projectId, stage, { ...current, items })
@@ -57,7 +56,7 @@ export function updateSuggestItems(projectId: string, stage: StageId, items: Dra
 
 export function beginSuggest(
   projectId: string,
-  stage: StageId,
+  stage: string,
   run: (report: (statusText: string) => void) => Promise<void>,
 ): void {
   const id = slot(projectId, stage)
@@ -97,7 +96,7 @@ export function beginSuggest(
     })
 }
 
-export function finishSuggest(projectId: string, stage: StageId, record: Omit<SuggestRecord, 'startedAt'> & { startedAt?: number }): void {
+export function finishSuggest(projectId: string, stage: string, record: Omit<SuggestRecord, 'startedAt'> & { startedAt?: number }): void {
   const startedAt = record.startedAt ?? records.get(slot(projectId, stage))?.startedAt ?? Date.now()
   write(projectId, stage, { ...record, startedAt })
 }

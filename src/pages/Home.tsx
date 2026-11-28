@@ -113,6 +113,9 @@ export function Home() {
           <button type="button" className="btn" onClick={() => download(exportName(project), JSON.stringify(buildExport(state), null, 2), 'application/json')}>
             Export JSON
           </button>
+          <Link to="/report" className="btn no-underline">
+            See the whole project
+          </Link>
           <Link to="/project/new" className="btn-quiet no-underline">
             Start another project
           </Link>

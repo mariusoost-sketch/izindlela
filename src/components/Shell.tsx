@@ -51,6 +51,9 @@ export function Shell() {
             </select>
           </label>
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Link to="/report" className="btn no-underline">
+              Report
+            </Link>
             <Link to="/project/new" className="btn-quiet no-underline">
               New project
             </Link>
@@ -99,6 +102,9 @@ export function Shell() {
             <span className="whitespace-nowrap text-sm font-semibold">{stage.name}</span>
           </NavLink>
         ))}
+        <NavLink to="/report" className={linkClass}>
+          <span className="whitespace-nowrap text-sm font-semibold">Report</span>
+        </NavLink>
         <NavLink to="/project/claims" className={linkClass}>
           <span className="whitespace-nowrap text-sm font-semibold">Claims</span>
         </NavLink>
@@ -120,6 +126,10 @@ export function Shell() {
             ))}
           </ol>
           <div className="mt-6 grid gap-1 border-t border-line pt-4">
+            <NavLink to="/report" className={linkClass}>
+              <span className="block font-semibold">Report</span>
+              <span className="footnote">The whole project</span>
+            </NavLink>
             <NavLink to="/project/claims" className={linkClass}>
               <span className="block font-semibold">Claims ledger</span>
               <span className="footnote">Meant to be public</span>
@@ -131,7 +141,7 @@ export function Shell() {
         </nav>
         <main ref={mainRef} id="main" className="min-w-0 flex-1 overflow-y-auto px-4 py-6 pb-24 md:px-8 xl:pb-8">
           <Outlet />
-          <footer className="mt-16 border-t border-line pt-4 footnote">© Marius Oosthuizen</footer>
+          <footer className="no-print mt-16 border-t border-line pt-4 footnote">© Marius Oosthuizen</footer>
         </main>
         <aside aria-label="Agent panel" className="no-print hidden w-80 shrink-0 overflow-y-auto border-l border-line xl:block">
           <AgentPanel />

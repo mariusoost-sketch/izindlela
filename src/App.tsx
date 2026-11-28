@@ -11,6 +11,7 @@ import { Frame } from './pages/Frame'
 import { Home } from './pages/Home'
 import { Landing } from './pages/Landing'
 import { NewProject } from './pages/NewProject'
+import { Report } from './pages/Report'
 import { Scan } from './pages/Scan'
 
 const MapPage = lazy(() => import('./pages/MapPage').then((module) => ({ default: module.MapPage })))
@@ -55,6 +56,7 @@ export function App() {
           <Route path="/project/adapt" element={<Adapt />} />
           <Route path="/project/claims" element={<Claims canRecord />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/report" element={<Report />} />
         </Route>
       </Route>
       <Route

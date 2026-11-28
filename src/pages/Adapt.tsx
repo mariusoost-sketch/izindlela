@@ -99,7 +99,10 @@ export function Adapt() {
           </label>
         </article>
       </section>
-      <p className="mt-6">
+      <p className="mt-6 flex flex-wrap gap-4">
+        <Link to="/report" className="btn no-underline">
+          See the whole project
+        </Link>
         <Link to="/project/claims" className="text-link">
           Open the claims ledger
         </Link>
