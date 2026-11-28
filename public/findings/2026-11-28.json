@@ -1,13 +1,13 @@
 {
-  "retrievedAt": "2026-11-28T19:19:22.707Z",
+  "retrievedAt": "2026-11-28T19:28:20.902Z",
   "label": "Evidence",
   "llm": {
-    "status": "failed",
+    "status": "ok",
     "provider": "gemini",
-    "model": "gemini-2.5-flash",
-    "detail": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started)."
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
   },
-  "text": "The public series were refreshed at 2026-11-28T19:19:22.707Z. The model step failed, and no key was written down. The counts stand as evidence of what was retrieved.",
+  "text": "To address the project question regarding the widening of decent work and shared prosperity within South Africa’s ecological and social constraints by 2040, a sensing agent should monitor these five indicators:\n\n### 1. Energy Intensity of GDP vs. Renewable Grid Penetration\n*   **Source:** [ESKOM Data Portal / Department of Mineral Resources and Energy](https://www.eskom.co.za/dataportal/)\n*   **STEEP:** Environmental / Technological\n*   **CLA Layer:** Systemic (the transition from a coal-intensive to a decentralized energy model)\n*   **Uncertainty:** It is unclear if the current grid infrastructure can scale fast enough to accommodate a private-sector-led renewable surge without triggering systemic cost-recovery failures for the utility.\n\n### 2. The Labour Absorption Rate (Relative to Informal Sector Growth)\n*   **Source:** [Statistics South Africa: Quarterly Labour Force Survey](https://www.statssa.gov.za/)\n*   **STEEP:** Economic / Social\n*   **CLA Layer:** Litany (the persistent \"jobless growth\" narrative)\n*   **Uncertainty:** I am unsure if the current classification methods for \"informal employment\" accurately reflect the income stability needed for shared prosperity, as the boundary between necessity-driven survivalism and sustainable entrepreneurship remains blurred.\n\n### 3. Real Per-Capita Income growth vs. Public Debt Servicing Costs\n*   **Source:** [South African Reserve Bank (SARB) Quarterly Bulletin](https://www.resbank.co.za/)\n*   **STEEP:** Economic\n*   **CLA Layer:** Worldview (the tension between fiscal austerity and the developmental state mandate)\n*   **Uncertainty:** The causal structure here is unstable; it is impossible to predict how future global interest rate shocks will constrain the social compact before 2040, as debt-to-GDP thresholds are political rather than purely economic.\n\n### 4. Water Stress Index in Key Industrial Corridors\n*   **Source:** [Department of Water and Sanitation (Blue Drop/Green Drop Reports)](https://www.dws.gov.za/)\n*   **STEEP:** Environmental\n*   **CLA Layer:** Systemic\n*   **Uncertainty:** I do not have a precise figure for the future impact of climate-induced drought on mining and agricultural output, as the interaction between infrastructure decay and meteorological shifts is non-linear.\n\n### 5. Educational Outcome-to-Employment Lag\n*   **Source:** [Department of Higher Education and Training (DHET) / National Skills Fund](https://www.dhet.gov.za/)\n*   **STEEP:** Social / Technological\n*   **CLA Layer:** Myth/Metaphor (the \"skills mismatch\" as a barrier to the future)\n*   **Uncertainty:** It is uncertain whether the current education pipeline can pivot toward the digital economy quickly enough to offset the structural obsolescence of manufacturing-based entry-level roles.\n\n***\n\n**Evidence.**",
   "counts": {
     "worldBank": 10,
     "sdg": 1,
