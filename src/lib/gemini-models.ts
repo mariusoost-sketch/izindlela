@@ -2,23 +2,44 @@ export const GEMINI_DEFAULT = 'gemini-flash-latest'
 
 export const GEMINI_FALLBACKS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'] as const
 
+/** Browser Suggest starts on the model that answers under load. The daily job keeps GEMINI_DEFAULT first. */
+export const BROWSER_GEMINI_FIRST = 'gemini-3.1-flash-lite'
+
+export const BROWSER_GEMINI_TIMEOUT_MS = 15000
+
+export const BROWSER_GEMINI_ATTEMPTS = 2
+
+export const BROWSER_GEMINI_RETRY_MS = 400
+
 export type GeminiResult =
   | { ok: true; model: string; text: string; detail: string; status: number }
   | { ok: false; model: string | null; text: string; detail: string; status: number }
 
 type FetchLike = (url: string, init: RequestInit) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>
 
-export function geminiChain(override = ''): string[] {
-  const named = String(override || '').trim()
-  const ordered = named && named !== GEMINI_DEFAULT ? [named, GEMINI_DEFAULT, ...GEMINI_FALLBACKS] : [GEMINI_DEFAULT, ...GEMINI_FALLBACKS]
+function uniqueChain(ordered: string[]): string[] {
   const seen = new Set<string>()
   const chain: string[] = []
   for (const name of ordered) {
-    if (!name || seen.has(name)) continue
-    seen.add(name)
-    chain.push(name)
+    const trimmed = name.trim()
+    if (!trimmed || seen.has(trimmed)) continue
+    seen.add(trimmed)
+    chain.push(trimmed)
   }
   return chain
+}
+
+export function geminiChain(override = ''): string[] {
+  const named = String(override || '').trim()
+  const ordered = named && named !== GEMINI_DEFAULT ? [named, GEMINI_DEFAULT, ...GEMINI_FALLBACKS] : [GEMINI_DEFAULT, ...GEMINI_FALLBACKS]
+  return uniqueChain(ordered)
+}
+
+export function browserGeminiChain(override = ''): string[] {
+  const named = String(override || '').trim()
+  const rest = [GEMINI_DEFAULT, 'gemini-3.8-flash', 'gemini-3.5-flash']
+  const ordered = named && named !== BROWSER_GEMINI_FIRST && named !== GEMINI_DEFAULT ? [BROWSER_GEMINI_FIRST, named, ...rest] : [BROWSER_GEMINI_FIRST, ...rest]
+  return uniqueChain(ordered)
 }
 
 export function geminiFailureKind(status: number, message = ''): 'unavailable' | 'busy' | 'rejected' | 'other' {
@@ -48,28 +69,39 @@ export async function completeGemini(input: {
   apiKey: string
   models: string[]
   prompt: string
+  attempts?: number
+  timeoutMs?: number
+  retryMs?: number
+  json?: boolean
   fetchImpl?: FetchLike
   sleep?: (ms: number) => Promise<void>
+  onAttempt?: (info: { model: string; attempt: number }) => void
 }): Promise<GeminiResult> {
   const fetchImpl = input.fetchImpl ?? fetch
   const sleep = input.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)))
+  const maxAttempts = input.attempts ?? 3
+  const timeoutMs = input.timeoutMs ?? 25000
   const notes: string[] = []
   let lastModel = input.models[0] || null
   for (const model of input.models) {
     lastModel = model
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      input.onAttempt?.({ model, attempt })
       let response: Pick<Response, 'ok' | 'status' | 'json'>
       try {
         response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: 'POST',
-          signal: AbortSignal.timeout(25000),
+          signal: AbortSignal.timeout(timeoutMs),
           headers: { 'content-type': 'application/json', 'x-goog-api-key': input.apiKey },
-          body: JSON.stringify({ contents: [{ parts: [{ text: input.prompt }] }] }),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: input.prompt }] }],
+            ...(input.json ? { generationConfig: { responseMimeType: 'application/json' } } : {}),
+          }),
         })
       } catch (error) {
         const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
-        if (attempt < 3) {
-          await sleep(backoffMs(attempt))
+        if (attempt < maxAttempts) {
+          await sleep(input.retryMs ?? backoffMs(attempt))
           continue
         }
         notes.push(`${model}: ${timedOut ? 'timed out' : 'could not be reached'}`)
@@ -96,8 +128,8 @@ export async function completeGemini(input: {
         notes.push(`${model}: no longer available`)
         break
       }
-      if (kind === 'busy' && attempt < 3) {
-        await sleep(backoffMs(attempt))
+      if (kind === 'busy' && attempt < maxAttempts) {
+        await sleep(input.retryMs ?? backoffMs(attempt))
         continue
       }
       notes.push(`${model}: ${response.status}${message ? ` ${message}` : ''}`.trim())

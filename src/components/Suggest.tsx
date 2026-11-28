@@ -1,8 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { runBrowserModel } from '../lib/webllm'
 import { acceptDraft, type DraftItem } from '../lib/projects'
-import { completeInBrowser, failureCopy, parseStageDraft, stagePromptFor, type CompleteReason } from '../lib/suggest'
+import {
+  beginSuggest,
+  clearSuggest,
+  finishSuggest,
+  readSuggest,
+  subscribeSuggest,
+  updateSuggestItems,
+} from '../lib/suggest-store'
+import { completeInBrowser, failureCopy, parseStageDraft, stagePromptFor } from '../lib/suggest'
 import { useApp, useProject } from '../state/app-context'
 import type { StageId } from '../types'
 
@@ -25,70 +33,130 @@ const LABELS: Record<string, string> = {
 export function Suggest({ stage }: { stage: StageId }) {
   const project = useProject()
   const { state, updateProject } = useApp()
-  const [busy, setBusy] = useState(false)
-  const [reason, setReason] = useState<CompleteReason | ''>('')
-  const [message, setMessage] = useState('')
-  const [progress, setProgress] = useState('')
-  const [items, setItems] = useState<DraftItem[]>([])
-  const [raw, setRaw] = useState('')
+  const record = useSyncExternalStore(
+    subscribeSuggest,
+    () => readSuggest(project.id, stage),
+    () => null,
+  )
+  const [now, setNow] = useState(() => Date.now())
+  const drafting = record?.phase === 'drafting'
   const hasKey = Boolean(state.llm.key.trim())
 
-  async function draft(local: boolean) {
-    setBusy(true)
-    setMessage('')
-    setReason('')
-    setProgress('')
-    setRaw('')
+  useEffect(() => {
+    if (!drafting) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [drafting, record?.startedAt])
+
+  const elapsed = record ? Math.max(0, Math.round((now - record.startedAt) / 1000)) : 0
+
+  function remember(local: boolean) {
+    const projectId = project.id
     const prompt = stagePromptFor(stage, project)
-    const result = local
-      ? await runBrowserModel(prompt, setProgress)
-      : await completeInBrowser({
-          provider: state.llm.provider,
-          model: state.llm.model,
-          apiKey: state.llm.key,
-          baseUrl: state.llm.baseUrl,
-          prompt,
+    const llm = state.llm
+    beginSuggest(projectId, stage, async (report) => {
+      try {
+        const result = local
+          ? await runBrowserModel(prompt, report)
+          : await completeInBrowser({
+              provider: llm.provider,
+              model: llm.model,
+              apiKey: llm.key,
+              baseUrl: llm.baseUrl,
+              prompt,
+              onAttempt: ({ model, attempt }) => report(`Asking ${model}… (attempt ${attempt})`),
+            })
+        if (!result.ok) {
+          finishSuggest(projectId, stage, {
+            phase: 'error',
+            statusText: '',
+            model: '',
+            items: [],
+            raw: '',
+            error: result.error,
+            provider: '',
+          })
+          return
+        }
+        const drafts = parseStageDraft(stage, result.text)
+        const model = result.provider.replace(/^gemini · /, '')
+        if (!drafts.length) {
+          finishSuggest(projectId, stage, {
+            phase: 'raw',
+            statusText: '',
+            model,
+            items: [],
+            raw: result.text,
+            error: 'The reply came back as prose. It is labelled as AI-drafted evidence, not a forecast. Nothing was written into the project.',
+            provider: result.provider,
+          })
+          return
+        }
+        finishSuggest(projectId, stage, {
+          phase: 'ready',
+          statusText: '',
+          model,
+          items: drafts,
+          raw: '',
+          error: '',
+          provider: result.provider,
         })
-    setBusy(false)
-    if (!result.ok) {
-      const next = 'reason' in result ? result.reason : 'other'
-      setReason(next === 'no-key' || next === 'bad-key' || next === 'quota' || next === 'unreachable' || next === 'empty' ? next : 'other')
-      setMessage(result.error)
-      setItems([])
-      return
-    }
-    const drafts = parseStageDraft(stage, result.text)
-    if (!drafts.length) {
-      setRaw(result.text)
-      setMessage('The reply came back as prose. It is labelled as AI-drafted evidence, not a forecast. Nothing was written into the project.')
-      setItems([])
-      return
-    }
-    setItems(drafts)
+      } catch (error) {
+        finishSuggest(projectId, stage, {
+          phase: 'error',
+          statusText: '',
+          model: '',
+          items: [],
+          raw: '',
+          error: error instanceof Error ? error.message : 'The suggestion stopped before a reply arrived.',
+          provider: '',
+        })
+      }
+    })
   }
 
   function onSuggest() {
+    if (drafting) return
     if (!hasKey) {
-      setItems([])
-      setRaw('')
-      setReason('no-key')
-      setMessage(failureCopy('no-key'))
+      finishSuggest(project.id, stage, {
+        phase: 'no-key',
+        statusText: '',
+        model: '',
+        items: [],
+        raw: '',
+        error: failureCopy('no-key'),
+        provider: 'no-key',
+      })
       return
     }
-    void draft(false)
+    remember(false)
   }
 
   function accept(item: DraftItem) {
     if (project.kind === 'example') {
-      setMessage('The example is a read-only template. Start your own project to keep a suggestion. Reset restores the template.')
+      finishSuggest(project.id, stage, {
+        phase: 'error',
+        statusText: '',
+        model: record?.model ?? '',
+        items: record?.items ?? [],
+        raw: record?.raw ?? '',
+        error: 'The example is a read-only template. Start your own project to keep a suggestion.',
+        provider: record?.provider ?? '',
+      })
       return
     }
     updateProject((current) => acceptDraft(current, item))
-    setItems((current) => current.filter((entry) => entry.id !== item.id))
+    const next = (record?.items ?? []).filter((entry) => entry.id !== item.id)
+    if (!next.length) clearSuggest(project.id, stage)
+    else updateSuggestItems(project.id, stage, next)
   }
 
   function edit(id: string, patch: Partial<Pick<DraftItem, 'heading' | 'detail' | 'note'>>) {
-    setItems((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)))
+    updateSuggestItems(
+      project.id,
+      stage,
+      (record?.items ?? []).map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    )
   }
 
   return (
@@ -98,9 +166,16 @@ export function Suggest({ stage }: { stage: StageId }) {
           <h2 className="font-semibold">Draft with AI</h2>
           <p className="footnote mt-1">A suggestion is AI-drafted evidence, not a forecast. Accept, edit, or dismiss each one.</p>
         </div>
-        <button type="button" className="btn" onClick={onSuggest} disabled={busy}>
-          {busy ? 'Drafting…' : 'Suggest'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn" onClick={onSuggest} disabled={drafting}>
+            {drafting ? 'Drafting…' : 'Suggest'}
+          </button>
+          {record?.phase === 'error' ? (
+            <button type="button" className="btn" onClick={onSuggest}>
+              Retry
+            </button>
+          ) : null}
+        </div>
       </div>
       {!hasKey ? <p className="footnote mt-3">No key in this browser. A click explains the choices and sends nothing.</p> : null}
       {state.llm.provider === 'gemini' || state.llm.provider === 'openrouter' ? (
@@ -108,14 +183,25 @@ export function Suggest({ stage }: { stage: StageId }) {
       ) : (
         <p className="footnote mt-2">This provider uses the server proxy. GitHub Pages has none, so use Gemini or OpenRouter here, or run the Docker host.</p>
       )}
-      {message ? (
-        <p className="mt-3 leading-relaxed" role={reason === 'bad-key' || reason === 'quota' ? 'alert' : 'status'}>
-          {message}
+      {drafting ? (
+        <p className="mt-3" role="status">
+          {record?.statusText || 'Starting…'} · {elapsed}s
         </p>
       ) : null}
-      {reason === 'no-key' ? (
+      {record?.phase === 'ready' && record.model ? <p className="mt-3">Answered by {record.model}.</p> : null}
+      {record?.phase === 'error' || record?.phase === 'no-key' || record?.phase === 'raw' ? (
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+          <p className="leading-relaxed" role={record.phase === 'error' ? 'alert' : 'status'}>
+            {record.error}
+          </p>
+          <button type="button" className="btn-quiet" onClick={() => clearSuggest(project.id, stage)}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+      {record?.phase === 'no-key' ? (
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="btn" disabled={busy} onClick={() => void draft(true)}>
+          <button type="button" className="btn" disabled={drafting} onClick={() => remember(true)}>
             Draft in this browser
           </button>
           <Link className="btn-quiet no-underline" to="/settings">
@@ -123,11 +209,10 @@ export function Suggest({ stage }: { stage: StageId }) {
           </Link>
         </div>
       ) : null}
-      {progress ? <p className="footnote mt-3">{progress}</p> : null}
-      {raw ? <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-paper p-3 text-sm">{raw}</pre> : null}
-      {items.length ? (
+      {record?.raw ? <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-paper p-3 text-sm">{record.raw}</pre> : null}
+      {record?.items.length ? (
         <ul className="mt-4 grid gap-3">
-          {items.map((item) => (
+          {record.items.map((item) => (
             <li key={item.id} className="rounded-xl border border-line bg-paper p-3">
               <p className="chip">AI-drafted evidence, not a forecast · {LABELS[item.apply] ?? item.apply}</p>
               <label className="field mt-3">
@@ -148,7 +233,15 @@ export function Suggest({ stage }: { stage: StageId }) {
                 <button type="button" className="btn" onClick={() => accept(item)}>
                   Accept
                 </button>
-                <button type="button" className="btn-quiet" onClick={() => setItems((current) => current.filter((entry) => entry.id !== item.id))}>
+                <button
+                  type="button"
+                  className="btn-quiet"
+                  onClick={() => {
+                    const next = record.items.filter((entry) => entry.id !== item.id)
+                    if (!next.length && !record.raw) clearSuggest(project.id, stage)
+                    else updateSuggestItems(project.id, stage, next)
+                  }}
+                >
                   Dismiss
                 </button>
               </div>

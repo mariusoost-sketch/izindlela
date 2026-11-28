@@ -1,5 +1,5 @@
 import { proxyUrl } from './adapters/llm'
-import { completeGemini, geminiChain } from './gemini-models'
+import { BROWSER_GEMINI_ATTEMPTS, BROWSER_GEMINI_RETRY_MS, BROWSER_GEMINI_TIMEOUT_MS, browserGeminiChain, completeGemini } from './gemini-models'
 import { placementGuide } from './placement'
 import { countryName, type DraftApply, type DraftItem } from './projects'
 import type { ForesightProject, ProviderId, StageId } from '../types'
@@ -181,11 +181,12 @@ export async function completeInBrowser(input: {
   apiKey: string
   baseUrl: string
   prompt: string
+  onAttempt?: (info: { model: string; attempt: number }) => void
 }): Promise<CompleteResult> {
   const apiKey = input.apiKey.trim()
   if (!apiKey) return { ok: false, error: failureCopy('no-key'), reason: 'no-key' }
   try {
-    if (input.provider === 'gemini') return await callGemini(input.model, apiKey, input.prompt)
+    if (input.provider === 'gemini') return await callGemini(input.model, apiKey, input.prompt, input.onAttempt)
     if (input.provider === 'openrouter') return await callOpenRouter(input.model, apiKey, input.prompt)
     return await callProxy(input.provider, input.model, apiKey, input.baseUrl, input.prompt)
   } catch {
@@ -193,8 +194,22 @@ export async function completeInBrowser(input: {
   }
 }
 
-async function callGemini(model: string, apiKey: string, prompt: string): Promise<CompleteResult> {
-  const result = await completeGemini({ apiKey, models: geminiChain(model), prompt })
+async function callGemini(
+  model: string,
+  apiKey: string,
+  prompt: string,
+  onAttempt?: (info: { model: string; attempt: number }) => void,
+): Promise<CompleteResult> {
+  const result = await completeGemini({
+    apiKey,
+    models: browserGeminiChain(model),
+    prompt,
+    attempts: BROWSER_GEMINI_ATTEMPTS,
+    timeoutMs: BROWSER_GEMINI_TIMEOUT_MS,
+    retryMs: BROWSER_GEMINI_RETRY_MS,
+    json: true,
+    onAttempt,
+  })
   if (!result.ok) {
     const reason = result.status === 401 || result.status === 403 ? 'bad-key' : 'other'
     return { ok: false, error: failureCopy(reason, scrubKey(result.detail, apiKey)), reason }

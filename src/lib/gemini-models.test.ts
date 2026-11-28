@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backoffMs, completeGemini, geminiChain, geminiFailureKind } from './gemini-models'
+import { BROWSER_GEMINI_ATTEMPTS, BROWSER_GEMINI_RETRY_MS, BROWSER_GEMINI_TIMEOUT_MS, backoffMs, browserGeminiChain, completeGemini, geminiChain, geminiFailureKind } from './gemini-models'
 
 describe('gemini model chain', () => {
   it('starts with the alias and then the named flash models', () => {
@@ -61,5 +61,36 @@ describe('gemini model chain', () => {
     if (result.ok) expect(result.model).toBe('gemini-3.8-flash')
     expect(sleeps).toEqual([1000, 2000])
     expect(calls.filter((url) => url.includes('gemini-flash-latest'))).toHaveLength(3)
+  })
+
+  it('browser Suggest tries the lite model first and retries a 503 only once', async () => {
+    const bodies: string[] = []
+    const sleeps: number[] = []
+    let calls = 0
+    const result = await completeGemini({
+      apiKey: 'secret-key',
+      models: browserGeminiChain(),
+      prompt: 'Name evidence.',
+      attempts: BROWSER_GEMINI_ATTEMPTS,
+      timeoutMs: BROWSER_GEMINI_TIMEOUT_MS,
+      retryMs: BROWSER_GEMINI_RETRY_MS,
+      json: true,
+      fetchImpl: async (url, init) => {
+        bodies.push(String(init?.body ?? ''))
+        calls += 1
+        if (url.includes('gemini-3.1-flash-lite')) return { ok: false, status: 503, json: async () => ({ error: { message: 'high demand' } }) }
+        return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"items":[]}' }] } }] }) }
+      },
+      sleep: async (ms) => {
+        sleeps.push(ms)
+      },
+    })
+    expect(browserGeminiChain()[0]).toBe('gemini-3.1-flash-lite')
+    expect(browserGeminiChain()).toEqual(['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.5-flash'])
+    expect(sleeps).toEqual([BROWSER_GEMINI_RETRY_MS])
+    expect(calls).toBe(3)
+    expect(bodies[0]).toContain('"responseMimeType":"application/json"')
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.model).toBe('gemini-flash-latest')
   })
 })
