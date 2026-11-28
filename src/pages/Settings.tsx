@@ -36,6 +36,7 @@ export function Settings() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [localBusy, setLocalBusy] = useState(false)
   const [localProgress, setLocalProgress] = useState('')
+  const [localError, setLocalError] = useState('')
   usePageTitle('Settings')
 
   useEffect(() => {
@@ -156,10 +157,11 @@ export function Settings() {
           disabled={localBusy}
           onClick={() => {
             setLocalBusy(true)
-            setSenseError('')
+            setLocalError('')
+            setLocalProgress('')
             void runBrowserModel(sensingPrompt(PROJECT.question), setLocalProgress).then((result) => {
               setLocalBusy(false)
-              if (!result.ok) setSenseError(result.error)
+              if (!result.ok) setLocalError(result.error)
               else app.setLastSense(result.text, result.provider)
             })
           }}
@@ -169,6 +171,11 @@ export function Settings() {
         {localProgress ? (
           <p className="footnote mt-3" role="status">
             {localProgress}
+          </p>
+        ) : null}
+        {localError ? (
+          <p className="mt-3" role="alert">
+            {localError}
           </p>
         ) : null}
         <p className="footnote mt-3">

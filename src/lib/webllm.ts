@@ -44,9 +44,13 @@ export async function runBrowserModel(
     return { ok: true, text, provider: `In this browser · ${MODEL}` }
   } catch (error) {
     enginePromise = null
+    const raw = error instanceof Error ? error.message : ''
+    const noGpu = /webgpu|compatible gpu|no gpu/i.test(raw)
     return {
       ok: false,
-      error: error instanceof Error ? error.message : 'The local model did not start. The example evidence stays in place.',
+      error: noGpu
+        ? 'This browser cannot start a local model, because no compatible GPU is available. The example evidence stays in place. No key was used.'
+        : 'The local model did not start. The example evidence stays in place. No key was used.',
     }
   }
 }
