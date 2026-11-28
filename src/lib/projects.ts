@@ -5,6 +5,7 @@ import { SCENARIOS } from '../data/scenarios'
 import { EXAMPLE_SIGNALS } from '../data/signals'
 import { STAGES } from '../data/stages'
 import { MAP_EDGES, MAP_NODES } from '../data/system'
+import { inferPlacement, isPlacementSource } from './placement'
 import type {
   AimId,
   ClaLayer,
@@ -131,36 +132,42 @@ export function exampleProject(): ForesightProject {
     scenarioId: 'mended',
     drivers: null,
     claims: [],
-    signalNotes: seedExampleNotes(),
-    gridAim: null,
-    gridScope: null,
-  }
+  signalNotes: seedExampleNotes(),
+  gridAim: null,
+  gridScope: null,
+  placementSource: 'stated',
+}
 }
 
 export type NewProjectInput = {
   question: string
   title?: string
   context?: string
-  scope: ScopeId
-  aim: AimId
+  scope?: ScopeId
+  aim?: AimId
   country?: string
+  placementSource?: ForesightProject['placementSource']
 }
 
 export function blankProject(input: NewProjectInput, id = newId()): ForesightProject {
   const question = input.question.trim()
   const title = input.title?.trim()
+  const context = input.context?.trim() || ''
+  const explicit = Boolean(input.scope && input.aim)
+  const inferred = explicit ? null : inferPlacement([question, title || '', context].filter(Boolean).join('\n'))
   return {
     id,
     kind: 'own',
     title: title || clipTitle(question),
     question,
-    context: input.context?.trim() || '',
-    client: input.context?.trim() || 'No client named yet.',
+    context,
+    client: context || 'No client named yet.',
     horizon: 'Open horizon',
     waypoint: '',
     country: (input.country || '').trim().toUpperCase(),
-    scope: input.scope,
-    aim: input.aim,
+    scope: input.scope ?? inferred?.scope ?? 'national',
+    aim: input.aim ?? inferred?.aim ?? 'anticipate',
+    placementSource: input.placementSource ?? (explicit ? 'stated' : 'heuristic'),
     goodLooksLike: '',
     boundariesIn: [],
     boundariesOut: [],
@@ -190,8 +197,13 @@ function clipTitle(question: string): string {
   return line.length > 72 ? `${line.slice(0, 69)}…` : line
 }
 
-export function activeProject(state: WorkState): ForesightProject {
-  return state.projects.find((item) => item.id === state.activeId) ?? state.projects[0]
+export function visibleProjects(projects: ForesightProject[]): ForesightProject[] {
+  return projects.filter((item) => item.kind !== 'example' && item.id !== EXAMPLE_ID)
+}
+
+export function activeProject(state: WorkState): ForesightProject | null {
+  const visible = visibleProjects(state.projects)
+  return visible.find((item) => item.id === state.activeId) ?? visible[0] ?? null
 }
 
 export function stageLabel(project: ForesightProject, id: StageId): string {
@@ -449,6 +461,7 @@ export function coerceProject(raw: unknown, fallbackKind: 'example' | 'own' = 'o
     signalNotes: coerceNotes(record.signalNotes),
     gridAim: record.gridAim == null ? null : asAim(record.gridAim, blank.aim),
     gridScope: record.gridScope == null ? null : asScope(record.gridScope, blank.scope),
+    placementSource: isPlacementSource(record.placementSource) ? record.placementSource : 'stated',
   }
 }
 

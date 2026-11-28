@@ -9,11 +9,12 @@ import type { LinkEstimate } from '../lib/published'
 import { latestPoint, loadSeries, seriesHref, type LoadedSeries } from '../lib/series'
 import { usePageTitle } from '../lib/title'
 import { usePublished } from '../lib/usePublished'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 import type { ClaLayer, ProjectNode, Steep } from '../types'
 
 export function MapPage() {
-  const { project, state, updateProject } = useApp()
+  const project = useProject()
+  const { state, updateProject } = useApp()
   const nodes = project.nodes
   const edges = project.edges
   const [selected, setSelected] = useState<{ id: string; kind: 'node' | 'edge' }>({ id: nodes[0]?.id ?? '', kind: 'node' })

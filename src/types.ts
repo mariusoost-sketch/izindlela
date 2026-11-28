@@ -157,6 +157,8 @@ export type ProjectIndicator = {
   origin: ContentOrigin
 }
 
+export type PlacementSource = 'stated' | 'heuristic' | 'model'
+
 export type ForesightProject = {
   id: string
   kind: 'example' | 'own'
@@ -169,6 +171,7 @@ export type ForesightProject = {
   country: string
   scope: ScopeId
   aim: AimId
+  placementSource: PlacementSource
   goodLooksLike: string
   boundariesIn: string[]
   boundariesOut: string[]

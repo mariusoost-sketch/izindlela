@@ -7,7 +7,9 @@ import { completeInBrowser } from '../lib/suggest'
 import { runBrowserModel } from '../lib/webllm'
 import { pullDocument, pushDocument, readHealth, type Health } from '../lib/adapters/store'
 import { supabaseConfigured } from '../lib/adapters/supabase'
+import { ImportProjectFile } from '../components/ImportProjectFile'
 import { buildExport, claimsCsv, download, exportName, mapCsv, signalsCsv, toPublicDocument } from '../lib/export'
+import { placementGuide } from '../lib/placement'
 import { usePageTitle } from '../lib/title'
 import { useApp } from '../state/app-context'
 import { DEFAULT_MODELS, REGIONS } from '../state/initial'
@@ -33,7 +35,6 @@ export function Settings() {
   const [email, setEmail] = useState('')
   const [authMessage, setAuthMessage] = useState('')
   const [live, setLive] = useState<Session | null>(null)
-  const [confirmReset, setConfirmReset] = useState(false)
   const [localBusy, setLocalBusy] = useState(false)
   const [localProgress, setLocalProgress] = useState('')
   const [localError, setLocalError] = useState('')
@@ -52,6 +53,9 @@ export function Settings() {
     }
   }, [])
 
+  if (!project) return null
+  const active = project
+
   async function onSense() {
     setSensing(true)
     setSenseError('')
@@ -60,7 +64,7 @@ export function Settings() {
       model: state.llm.model,
       apiKey: state.llm.key,
       baseUrl: state.llm.baseUrl,
-      prompt: sensingPrompt(project.question),
+      prompt: sensingPrompt(active.question, placementGuide(active.scope, active.aim)),
     })
     setSensing(false)
     if (!result.ok) {
@@ -78,7 +82,7 @@ export function Settings() {
 
   async function onPush() {
     if (!health) return
-    const result = await pushDocument(health.storage, state.session?.userId || 'demo', toPublicDocument(project, state))
+    const result = await pushDocument(health.storage, state.session?.userId || 'demo', toPublicDocument(active, state))
     setStoreMessage(result.ok ? 'A copy was saved. The model key was not included.' : result.reason)
   }
 
@@ -164,7 +168,7 @@ export function Settings() {
             setLocalBusy(true)
             setLocalError('')
             setLocalProgress('')
-            void runBrowserModel(sensingPrompt(project.question), setLocalProgress).then((result) => {
+            void runBrowserModel(sensingPrompt(active.question, placementGuide(active.scope, active.aim)), setLocalProgress).then((result) => {
               setLocalBusy(false)
               if (!result.ok) setLocalError(result.error)
               else app.setLastSense(result.text, result.provider)
@@ -214,36 +218,20 @@ export function Settings() {
       <section className="card mt-4">
         <h2 className="serif text-2xl">Take the work with you</h2>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="btn" onClick={() => download(exportName(project), JSON.stringify(buildExport(state), null, 2), 'application/json')}>
+          <button type="button" className="btn" onClick={() => download(exportName(active), JSON.stringify(buildExport(state), null, 2), 'application/json')}>
             Export JSON
           </button>
-          <button type="button" className="btn-quiet" onClick={() => download('izindlela-signals.csv', signalsCsv(project), 'text/csv')}>
+          <button type="button" className="btn-quiet" onClick={() => download('izindlela-signals.csv', signalsCsv(active), 'text/csv')}>
             Signals CSV
           </button>
-          <button type="button" className="btn-quiet" onClick={() => download('izindlela-claims.csv', claimsCsv(project), 'text/csv')}>
+          <button type="button" className="btn-quiet" onClick={() => download('izindlela-claims.csv', claimsCsv(active), 'text/csv')}>
             Claims CSV
           </button>
-          <button type="button" className="btn-quiet" onClick={() => download('izindlela-map.csv', mapCsv(project), 'text/csv')}>
+          <button type="button" className="btn-quiet" onClick={() => download('izindlela-map.csv', mapCsv(active), 'text/csv')}>
             Map CSV
           </button>
         </div>
-        <Field label="Import a JSON export" hint="A key inside the file is ignored. Your current key stays.">
-          <input
-            type="file"
-            accept="application/json"
-            onChange={async (event) => {
-              const file = event.target.files?.[0]
-              if (!file) return
-              try {
-                const raw = JSON.parse(await file.text()) as unknown
-                const error = app.importWork(raw)
-                setImportMessage(error ?? 'Imported. The file is now a project in this browser. Any key inside it was ignored, and your current key stayed.')
-              } catch {
-                setImportMessage('That file is not JSON.')
-              }
-            }}
-          />
-        </Field>
+        <ImportProjectFile label="Import a JSON export" onResult={setImportMessage} />
         {importMessage ? <p className="footnote mt-2">{importMessage}</p> : null}
       </section>
 
@@ -316,31 +304,6 @@ export function Settings() {
         </ul>
       </section>
 
-      <section className="card mt-4">
-        <h2 className="serif text-2xl">Reset this browser</h2>
-        <p className="mt-2">Restores the South Africa 2040 template. Projects you started stay in the switcher. Your name and your key stay.</p>
-        {confirmReset ? (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                app.resetWork()
-                setConfirmReset(false)
-              }}
-            >
-              Reset the example work
-            </button>
-            <button type="button" className="btn-quiet" onClick={() => setConfirmReset(false)}>
-              Keep my notes
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn-quiet mt-3" onClick={() => setConfirmReset(true)}>
-            Reset the example work
-          </button>
-        )}
-      </section>
     </div>
   )
 }

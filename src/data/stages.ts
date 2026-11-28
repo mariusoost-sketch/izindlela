@@ -16,7 +16,7 @@ export const STAGES: Stage[] = [
     n: '01',
     name: 'Locate',
     path: '/project',
-    sentence: 'Where the work sits on the topography: how wide the system is, and what the work is for.',
+    sentence: 'The question, and what good looks like in the client’s words.',
     state: 'Settled',
     note: 'National scope. Transform aim. Two neighbouring cells stay in frame and are not the centre.',
   },

@@ -17,7 +17,7 @@ export function Claims({ canRecord }: { canRecord: boolean }) {
   const url = `${window.location.origin}${base}/#/claims`
   usePageTitle('Claims ledger')
 
-  const rows: LedgerClaim[] = claimRows(project)
+  const rows: LedgerClaim[] = project ? claimRows(project) : []
   const visible = rows.filter((claim) => {
     if (filter === 'open' && claim.outcome !== 'open') return false
     if (filter === 'closed' && (claim.outcome === 'open' || claim.outcome === 'withdrawn')) return false

@@ -4,7 +4,7 @@ import type { NewProjectInput } from '../lib/projects'
 
 export type AppContextValue = {
   state: WorkState
-  project: ForesightProject
+  project: ForesightProject | null
   enter: (name: string) => void
   leave: () => void
   adoptSession: (session: NonNullable<WorkState['session']>) => void
@@ -51,4 +51,10 @@ export function useApp(): AppContextValue {
   const value = useContext(AppContext)
   if (!value) throw new Error('useApp must be used inside the provider')
   return value
+}
+
+export function useProject(): ForesightProject {
+  const project = useApp().project
+  if (!project) throw new Error('Open a project first')
+  return project
 }

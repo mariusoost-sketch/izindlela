@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { STAGES } from '../data/stages'
 import { signOutLive } from '../lib/adapters/auth'
-import { EXAMPLE_ID } from '../lib/projects'
 import { useApp } from '../state/app-context'
 import { AgentPanel } from './AgentPanel'
 import { Mark } from './Mark'
@@ -11,7 +10,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-xl px-3 py-2 no-underline ${isActive ? 'bg-azure text-navy' : 'text-navy hover:bg-wash'}`
 
 export function Shell() {
-  const { state, project, leave, switchProject, deleteProject, resetWork } = useApp()
+  const { state, project, leave, switchProject, deleteProject } = useApp()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -21,6 +20,8 @@ export function Shell() {
   useEffect(() => {
     mainRef.current?.scrollTo(0, 0)
   }, [pathname])
+
+  if (!project) return null
 
   async function onLeave() {
     await signOutLive()
@@ -44,7 +45,7 @@ export function Shell() {
             <select aria-label="Project" className="max-w-[16rem]" value={project.id} onChange={(event) => switchProject(event.target.value)}>
               {state.projects.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.kind === 'example' ? `${item.title} (example)` : item.title}
+                  {item.title}
                 </option>
               ))}
             </select>
@@ -53,18 +54,16 @@ export function Shell() {
             <Link to="/project/new" className="btn-quiet no-underline">
               New project
             </Link>
-            {project.kind === 'example' ? (
-              <button type="button" className="btn-quiet" onClick={resetWork}>
-                Reset example
-              </button>
-            ) : confirmDelete ? (
+            {confirmDelete ? (
               <>
                 <button
                   type="button"
                   className="btn"
                   onClick={() => {
+                    const last = state.projects.length <= 1
                     deleteProject(project.id)
                     setConfirmDelete(false)
+                    if (last) navigate('/')
                   }}
                 >
                   Delete this project
@@ -78,7 +77,7 @@ export function Shell() {
                 Delete
               </button>
             )}
-            <span className="chip">{project.kind === 'example' ? 'Example template' : 'Your project'}</span>
+            <span className="chip">Your project</span>
             {state.stealth ? (
               <Link to="/settings" className="chip no-underline">
                 Stealth on
@@ -91,9 +90,7 @@ export function Shell() {
           </div>
         </div>
         <p className="bg-wash px-4 py-2 text-sm leading-relaxed text-navy">
-          {project.id === EXAMPLE_ID
-            ? 'Example template for the pilot. Seeded material is marked. Reset restores it. World Bank figures for South Africa are live when the network allows, and cached from 28 November 2026 when it does not.'
-            : 'This project is stored in this browser. Public series follow the country you set. Suggestions are AI-drafted evidence, not forecasts.'}
+          This project is stored in this browser. Public series follow the country you set. Suggestions are AI-drafted evidence, not forecasts.
         </p>
       </header>
       <div className="no-print flex gap-2 overflow-x-auto border-b border-line px-3 py-2 lg:hidden">

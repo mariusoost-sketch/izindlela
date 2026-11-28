@@ -18,8 +18,8 @@ import { Settings } from './pages/Settings'
 import { useApp } from './state/app-context'
 
 function RequireSession() {
-  const { state } = useApp()
-  if (!state.session) return <Navigate to="/" replace />
+  const { state, project } = useApp()
+  if (!state.session || !project) return <Navigate to="/" replace />
   return <Outlet />
 }
 

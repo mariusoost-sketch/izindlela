@@ -1,5 +1,5 @@
-import { coerceProject, EXAMPLE_ID, exampleProject } from '../lib/projects'
-import type { ForesightProject, Session, WorkState } from '../types'
+import { coerceProject, EXAMPLE_ID, visibleProjects } from '../lib/projects'
+import type { Session, WorkState } from '../types'
 
 export const STORAGE_KEY = 'izindlela.v2'
 const LEGACY_KEY = 'izindlela.v1'
@@ -20,7 +20,6 @@ export const REGIONS = [
 ] as const
 
 export function initialState(): WorkState {
-  const example = exampleProject()
   return {
     version: 2,
     session: null,
@@ -28,8 +27,8 @@ export function initialState(): WorkState {
     region: 'eu-frankfurt',
     llm: { provider: 'gemini', model: DEFAULT_MODELS.gemini, baseUrl: '', key: '' },
     lastSense: null,
-    activeId: example.id,
-    projects: [example],
+    activeId: '',
+    projects: [],
   }
 }
 
@@ -77,15 +76,15 @@ function llmFrom(value: unknown, fresh: WorkState['llm']): WorkState['llm'] {
 
 function normalizeLibrary(record: Record<string, unknown>): WorkState {
   const fresh = initialState()
-  const projects = (record.projects as unknown[]).flatMap((item) => {
-    const project = coerceProject(item, 'own')
-    return project ? [project] : []
-  })
-  const example = projects.find((item) => item.id === EXAMPLE_ID) ?? exampleProject()
-  const own = projects.filter((item) => item.id !== EXAMPLE_ID).map((item) => ({ ...item, kind: 'own' as const }))
-  const library = [example, ...own]
-  const requested = typeof record.activeId === 'string' ? record.activeId : example.id
-  const activeId = library.some((item) => item.id === requested) ? requested : example.id
+  const projects = visibleProjects(
+    (record.projects as unknown[]).flatMap((item) => {
+      const project = coerceProject(item, 'own')
+      if (!project || project.id === EXAMPLE_ID || project.kind === 'example') return []
+      return [{ ...project, kind: 'own' as const }]
+    }),
+  )
+  const requested = typeof record.activeId === 'string' ? record.activeId : ''
+  const activeId = projects.some((item) => item.id === requested) ? requested : (projects[0]?.id ?? '')
   return {
     version: 2,
     session: sessionFrom(record.session),
@@ -94,35 +93,12 @@ function normalizeLibrary(record: Record<string, unknown>): WorkState {
     llm: llmFrom(record.llm, fresh.llm),
     lastSense: senseFrom(record.lastSense),
     activeId,
-    projects: library,
+    projects,
   }
 }
 
 function migrateV1(record: Record<string, unknown>): WorkState {
   const fresh = initialState()
-  const example = exampleProject()
-  const notes = record.signals
-  if (notes && typeof notes === 'object') example.signalNotes = { ...example.signalNotes, ...(notes as ForesightProject['signalNotes']) }
-  const workshop = record.workshop
-  if (workshop && typeof workshop === 'object') {
-    const row = workshop as ForesightProject['workshop']
-    example.workshop = {
-      mustBeTrue: typeof row.mustBeTrue === 'string' ? row.mustBeTrue : '',
-      dayInLife: typeof row.dayInLife === 'string' ? row.dayInLife : '',
-      underneath: typeof row.underneath === 'string' ? row.underneath : '',
-    }
-  }
-  if (record.held && typeof record.held === 'object') example.held = record.held as ForesightProject['held']
-  if (typeof record.learningLog === 'string') example.learningLog = record.learningLog
-  if (typeof record.scenarioId === 'string') example.scenarioId = record.scenarioId
-  if (record.drivers && typeof record.drivers === 'object') example.drivers = record.drivers as ForesightProject['drivers']
-  if (Array.isArray(record.addedClaims)) example.claims = record.addedClaims as ForesightProject['claims']
-  if (record.locateAim === 'orient' || record.locateAim === 'anticipate' || record.locateAim === 'choose' || record.locateAim === 'transform') {
-    example.gridAim = record.locateAim
-  }
-  if (record.locateScope === 'organisation' || record.locateScope === 'sector' || record.locateScope === 'national' || record.locateScope === 'regional') {
-    example.gridScope = record.locateScope
-  }
   return {
     ...fresh,
     session: sessionFrom(record.session),
@@ -130,13 +106,9 @@ function migrateV1(record: Record<string, unknown>): WorkState {
     region: typeof record.region === 'string' ? record.region : fresh.region,
     llm: llmFrom(record.llm, fresh.llm),
     lastSense: senseFrom(record.lastSense),
-    activeId: example.id,
-    projects: [example],
+    activeId: '',
+    projects: [],
   }
-}
-
-export function rememberActive(state: WorkState): ForesightProject {
-  return state.projects.find((item) => item.id === state.activeId) ?? state.projects[0]
 }
 
 function senseFrom(value: unknown): WorkState['lastSense'] {

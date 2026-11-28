@@ -6,6 +6,7 @@ import type { StageId } from '../types'
 
 export function StageStrip({ current }: { current: StageId }) {
   const { project } = useApp()
+  if (!project) return null
   return (
     <nav aria-label="Method progress" className="overflow-x-auto">
       <ol className="flex min-w-[52rem] gap-2">

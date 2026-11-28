@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { parseImport } from '../lib/export'
-import { activeProject, blankProject, EXAMPLE_ID, exampleProject, signalNotes } from '../lib/projects'
+import { activeProject, blankProject, EXAMPLE_ID, signalNotes, visibleProjects } from '../lib/projects'
 import type { ForesightProject, WorkState } from '../types'
 import { AppContext, type AppContextValue } from './app-context'
 import { DEFAULT_MODELS, STORAGE_KEY, loadState } from './initial'
 
 function mapActive(current: WorkState, recipe: (project: ForesightProject) => ForesightProject): WorkState {
+  if (!current.projects.some((project) => project.id === current.activeId)) return current
   return {
     ...current,
     projects: current.projects.map((project) => (project.id === current.activeId ? recipe(project) : project)),
@@ -124,31 +125,35 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         try {
           const parsed = parseImport(raw)
           if (parsed.kind === 'legacy') {
-            setState((current) => {
-              const projects = current.projects.map((item) =>
-                item.id === EXAMPLE_ID
-                  ? {
-                      ...item,
-                      signalNotes: parsed.document.signals,
-                      workshop: parsed.document.workshop,
-                      held: parsed.document.held,
-                      learningLog: parsed.document.learningLog,
-                      scenarioId: parsed.document.scenarioId,
-                      drivers: parsed.document.drivers,
-                      claims: parsed.document.addedClaims,
-                      gridAim: parsed.document.locateAim,
-                      gridScope: parsed.document.locateScope,
-                    }
-                  : item,
-              )
-              return { ...current, activeId: EXAMPLE_ID, projects, stealth: parsed.document.stealth, region: parsed.document.region }
+            const doc = parsed.document
+            const created = blankProject({
+              question: 'Notes imported from an earlier Izindlela file.',
+              title: 'Imported project',
+              scope: doc.locateScope ?? 'national',
+              aim: doc.locateAim ?? 'anticipate',
+              placementSource: 'stated',
             })
+            created.signalNotes = doc.signals
+            created.workshop = doc.workshop
+            created.held = doc.held
+            created.learningLog = doc.learningLog
+            created.scenarioId = doc.scenarioId
+            created.drivers = doc.drivers
+            created.claims = doc.addedClaims
+            setState((current) => ({
+              ...current,
+              stealth: doc.stealth,
+              region: doc.region,
+              projects: [...visibleProjects(current.projects), created],
+              activeId: created.id,
+            }))
             return null
           }
           setState((current) => {
             const incoming = { ...parsed.project, kind: 'own' as const, id: parsed.project.id === EXAMPLE_ID ? crypto.randomUUID() : parsed.project.id }
-            const exists = current.projects.some((item) => item.id === incoming.id)
-            const projects = exists ? current.projects.map((item) => (item.id === incoming.id ? incoming : item)) : [...current.projects, incoming]
+            const library = visibleProjects(current.projects)
+            const exists = library.some((item) => item.id === incoming.id)
+            const projects = exists ? library.map((item) => (item.id === incoming.id ? incoming : item)) : [...library, incoming]
             return { ...current, projects, activeId: incoming.id }
           })
           return null
@@ -156,25 +161,20 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           return error instanceof Error ? error.message : 'The file could not be read.'
         }
       },
-      resetWork: () =>
-        setState((current) => ({
-          ...current,
-          projects: current.projects.map((item) => (item.id === EXAMPLE_ID ? exampleProject() : item)),
-        })),
+      resetWork: () => setState((current) => current),
       replaceWork: (work) => setState(work),
       updateProject: (recipe) => setState((current) => mapActive(current, recipe)),
       createProject: (input) => {
         const created = blankProject(input)
-        setState((current) => ({ ...current, projects: [...current.projects, created], activeId: created.id }))
+        setState((current) => ({ ...current, projects: [...visibleProjects(current.projects), created], activeId: created.id }))
         return created.id
       },
       switchProject: (id) =>
         setState((current) => (current.projects.some((item) => item.id === id) ? { ...current, activeId: id } : current)),
       deleteProject: (id) =>
         setState((current) => {
-          if (id === EXAMPLE_ID) return current
-          const projects = current.projects.filter((item) => item.id !== id)
-          const activeId = current.activeId === id ? EXAMPLE_ID : current.activeId
+          const projects = visibleProjects(current.projects.filter((item) => item.id !== id))
+          const activeId = current.activeId === id ? (projects[0]?.id ?? '') : current.activeId
           return { ...current, projects, activeId }
         }),
     }),

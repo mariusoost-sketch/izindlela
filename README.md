@@ -6,9 +6,9 @@ A strategic foresight portal for the Event Horizon method.
 
 Izindlela is a pilot for trusted colleagues, collaborators and clients. It walks eight stages: Locate, Frame, Scan, Map & interpret, Explore, Envision, Design, Adapt & learn. Causal Layered Analysis (litany, systemic causes, worldview, myth and metaphor) runs through every stage. Agents sense. People judge. A probability is shown only where the causal structure is stable.
 
-The pilot opens on one example project, **South Africa 2040: inclusive growth pathways**. Seeded material is marked as example data. It is not a client finding and it is not a forecast. The example stays in the project switcher as a template. Reset restores it. The World Bank series on the Scan page is a real public pull for the project’s country, with a cached South African copy from 28 November 2026 when that country’s live pull fails. Other countries are not shown the South African cache.
+A fresh browser opens on **Start your own project**. The form asks for a foresight question, and optionally a title, context, and country. It does not ask where the work sits on a scope-by-aim grid. The portal infers that placement from the words: a keyword reading when there is no key, and the model in Settings when a key is saved. The placement is stored with the project and passed into Suggest. A single line on Locate may say how the question was read. Older projects that already chose a scope and aim keep those values. The example project files remain in the repository and are not shown in the switcher or on the opening page.
 
-You can start your own project from the landing page or from inside the pilot. The form asks for a foresight question, the Locate scope and aim, and an optional title, context, and country. The new project is blank and walks all eight stages with empty inputs: signals (STEEP and CLA), map nodes and links, scenarios and assumptions, workshop notes, design options, indicators, and claims. Several projects can sit in this browser. Switch between them, or delete one you started. The screens read the active project.
+The new project is blank and walks all eight stages: signals (STEEP and CLA), map nodes and links, scenarios and assumptions, workshop notes, design options, indicators, and claims. Several projects can sit in this browser. The World Bank series on Scan follows the project’s country. For South Africa, a failed live pull can fall back to the cache from 28 November 2026. Other countries are not shown that cache. The daily agent note appears only when the project’s country is the one the scheduled workflow is written for.
 
 ## Live demo
 
@@ -54,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:4179. Choose **Enter with example data**. No account and no model key are required.
+Open http://127.0.0.1:4179. Start a project from the question on the first screen. No account and no model key are required.
 
 ```bash
 npm test
@@ -73,7 +73,7 @@ Demo mode is the default.
 - No model key is shipped. The agent panel shows example records, labelled as such.
 - Settings → **Run a sensing check** uses your key. Gemini and OpenRouter are called from the browser, so the check works on GitHub Pages. Other providers need the proxy. With no key, Suggest explains that and sends nothing.
 
-Reset the example from the header or from Settings. That keeps your name, your key, and any project you started, and restores the seeded template.
+A browser that only held the example project now opens on the new-project form. Your name and your key stay.
 
 ## Docker
 
@@ -162,7 +162,7 @@ The public demo is the project site https://mariusoost-sketch.github.io/izindlel
 
 1. Pages → Build and deployment → Source: **GitHub Actions**.
 2. Push to `main`. The workflow builds with `VITE_BASE=/izindlela/` and deploys `dist`.
-3. Open the site and choose **Enter with example data**. Routes look like `/izindlela/#/scan`.
+3. Open the site and start a project. Routes look like `/izindlela/#/project`.
 
 Hash routing is what the demo uses, so a missing file never has to be rewritten by a server. `npm run build` also copies `index.html` to `dist/404.html` for hosts that use that fallback. A user site at a domain root can build with `VITE_BASE=/`. No Supabase variables and no model key belong in this workflow.
 

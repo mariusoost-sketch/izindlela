@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { StageStrip } from '../components/StageStrip'
 import { Suggest } from '../components/Suggest'
 import { usePageTitle } from '../lib/title'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 import type { Judgement } from '../types'
 
 export function Design() {
-  const { project, judgeOption, updateProject } = useApp()
+  const project = useProject()
+  const { judgeOption, updateProject } = useApp()
   const [title, setTitle] = useState('')
   const [move, setMove] = useState('')
   usePageTitle('Design')

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { runBrowserModel } from '../lib/webllm'
 import { acceptDraft, type DraftItem } from '../lib/projects'
 import { completeInBrowser, failureCopy, parseStageDraft, stagePromptFor, type CompleteReason } from '../lib/suggest'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 import type { StageId } from '../types'
 
 const LABELS: Record<string, string> = {
@@ -23,7 +23,8 @@ const LABELS: Record<string, string> = {
 }
 
 export function Suggest({ stage }: { stage: StageId }) {
-  const { project, state, updateProject } = useApp()
+  const project = useProject()
+  const { state, updateProject } = useApp()
   const [busy, setBusy] = useState(false)
   const [reason, setReason] = useState<CompleteReason | ''>('')
   const [message, setMessage] = useState('')

@@ -11,7 +11,7 @@ import { latestPublished, type PublishedNewsItem } from '../lib/published'
 import { latestPoint, loadSeries, seriesHref, type LoadedSeries } from '../lib/series'
 import { usePublished } from '../lib/usePublished'
 import { usePageTitle } from '../lib/title'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 import type { ClaLayer, Steep } from '../types'
 
 const EMPTY_SERIES: LoadedSeries[] = []
@@ -104,7 +104,8 @@ function publishedCards(bundle: ReturnType<typeof usePublished>['bundle']): Feed
 }
 
 export function Scan() {
-  const { project, state, toggleStar, dismissSignal, restoreSignal, addComment, updateProject } = useApp()
+  const project = useProject()
+  const { state, toggleStar, dismissSignal, restoreSignal, addComment, updateProject } = useApp()
   const [pack, setPack] = useState<{ country: string; series: LoadedSeries[]; missed: number; failed: boolean } | null>(null)
   const [draftTitle, setDraftTitle] = useState('')
   const [draftSummary, setDraftSummary] = useState('')

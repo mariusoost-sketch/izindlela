@@ -4,10 +4,11 @@ import { StageStrip } from '../components/StageStrip'
 import { Suggest } from '../components/Suggest'
 import { LEARNING_QUESTIONS } from '../data/options'
 import { usePageTitle } from '../lib/title'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 
 export function Adapt() {
-  const { project, setLearningLog, updateProject } = useApp()
+  const project = useProject()
+  const { setLearningLog, updateProject } = useApp()
   const [name, setName] = useState('')
   const [surprise, setSurprise] = useState('')
   const [where, setWhere] = useState('')

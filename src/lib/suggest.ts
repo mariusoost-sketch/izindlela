@@ -1,4 +1,5 @@
 import { proxyUrl } from './adapters/llm'
+import { placementGuide } from './placement'
 import { countryName, type DraftApply, type DraftItem } from './projects'
 import type { ForesightProject, ProviderId, StageId } from '../types'
 
@@ -24,7 +25,8 @@ export function stagePrompt(stage: StageId, project: ForesightProject): string {
     `Question: ${project.question}`,
     `Title: ${project.title}`,
     `Context: ${project.context || 'None given.'}`,
-    `Scope: ${project.scope}. Aim: ${project.aim}. Place: ${place}.`,
+    `Place: ${place}.`,
+    placementGuide(project.scope, project.aim),
     `What good looks like, in the client’s words: ${project.goodLooksLike || 'Not written yet.'}`,
     '',
     ASK[stage],

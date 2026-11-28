@@ -4,7 +4,7 @@ import { Suggest } from '../components/Suggest'
 import { PROSPERITY } from '../data/project'
 import { countryName } from '../lib/projects'
 import { usePageTitle } from '../lib/title'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 import type { ClaLayer } from '../types'
 
 function lines(value: string): string[] {
@@ -12,7 +12,8 @@ function lines(value: string): string[] {
 }
 
 export function Frame() {
-  const { project, state, updateProject } = useApp()
+  const project = useProject()
+  const { state, updateProject } = useApp()
   usePageTitle('Frame')
   const own = project.kind === 'own'
   return (

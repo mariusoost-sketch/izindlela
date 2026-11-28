@@ -5,7 +5,7 @@ import { Suggest } from '../components/Suggest'
 import { INDICATORS, scoreAll, shiftWord } from '../lib/model'
 import { NEUTRAL_DRIVERS } from '../lib/projects'
 import { usePageTitle } from '../lib/title'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 import { activeDrivers } from '../state/drivers'
 import { DRIVER_IDS, type DriverId } from '../types'
 
@@ -18,7 +18,8 @@ const DRIVER_COPY: Record<DriverId, { label: string; hint: string }> = {
 }
 
 export function Explore() {
-  const { project, state, setScenario, setDriver, resetDrivers, updateProject } = useApp()
+  const project = useProject()
+  const { state, setScenario, setDriver, resetDrivers, updateProject } = useApp()
   const [name, setName] = useState('')
   const [logic, setLogic] = useState('')
   const [assumptions, setAssumptions] = useState('')

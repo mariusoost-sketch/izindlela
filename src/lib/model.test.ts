@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { SCENARIOS } from '../data/scenarios'
 import { buildExport, parseImport } from './export'
 import { clampDrivers, scoreAll, scoreIndicator } from './model'
-import { acceptDraft, blankProject } from './projects'
+import { inferPlacement, parsePlacementReply, placementLine } from './placement'
+import { acceptDraft, blankProject, exampleProject } from './projects'
 import { parseWdiPayload, wdiUrl } from './series'
 import { classifyProviderFailure, parseStageDraft, stagePromptFor } from './suggest'
 import { stateFromUnknown, initialState } from '../state/initial'
@@ -41,8 +42,11 @@ describe('stress illustration', () => {
 describe('export', () => {
   it('never includes a model key', () => {
     const state = initialState()
+    const own = blankProject({ question: 'A question for export', scope: 'national', aim: 'orient' })
+    own.workshop.dayInLife = 'A note that is not a key.'
+    state.projects = [own]
+    state.activeId = own.id
     state.llm.key = 'sk-test-secret'
-    state.projects[0].workshop.dayInLife = 'A note that is not a key.'
     const raw = JSON.stringify(buildExport(state))
     expect(raw.includes('sk-test-secret')).toBe(false)
     expect(raw.includes('A note that is not a key.')).toBe(true)
@@ -103,7 +107,7 @@ describe('own projects', () => {
     })
     expect(next.signals).toHaveLength(1)
     expect(next.signals[0].origin).toBe('ai')
-    const example = initialState().projects[0]
+    const example = exampleProject()
     const untouched = acceptDraft(example, {
       id: 'draft-2',
       heading: 'Should not land',
@@ -115,7 +119,7 @@ describe('own projects', () => {
     expect(untouched.signals).toHaveLength(example.signals.length)
   })
 
-  it('migrates a version 1 browser record onto the example', () => {
+  it('drops a version 1 example-only browser onto the new-project form', () => {
     const migrated = stateFromUnknown({
       version: 1,
       session: { mode: 'demo', name: 'Ada', userId: 'demo' },
@@ -126,9 +130,31 @@ describe('own projects', () => {
     })
     expect(migrated?.session?.name).toBe('Ada')
     expect(migrated?.llm.key).toBe('sk-test-secret')
-    expect(migrated?.projects[0].kind).toBe('example')
-    expect(migrated?.projects[0].workshop.mustBeTrue).toBe('A kept note')
-    expect(JSON.stringify(buildExport(migrated!)).includes('sk-test-secret')).toBe(false)
+    expect(migrated?.projects).toEqual([])
+    expect(migrated?.activeId).toBe('')
+  })
+
+  it('keeps an explicit scope and aim, and infers a new question', () => {
+    const stated = blankProject({ question: 'A stored question', scope: 'organisation', aim: 'choose' })
+    expect(stated.placementSource).toBe('stated')
+    expect(stated.scope).toBe('organisation')
+    const fresh = blankProject({
+      question: 'What could the future of work in Southeast Asia look like by 2040?',
+      title: 'Work in Southeast Asia',
+    })
+    expect(fresh.scope).toBe('regional')
+    expect(fresh.aim).toBe('anticipate')
+    expect(fresh.placementSource).toBe('heuristic')
+    expect(placementLine(fresh.scope, fresh.aim)).toBe('The portal reads this as a regional, anticipatory question.')
+    expect(inferPlacement('Should our ministry choose a youth wage subsidy this year?').aim).toBe('choose')
+    expect(parsePlacementReply('{"scope":"sector","aim":"transform"}')).toEqual({ scope: 'sector', aim: 'transform' })
+    const library = stateFromUnknown({
+      version: 2,
+      activeId: 'sa-2040',
+      projects: [exampleProject(), stated],
+    })
+    expect(library?.projects.map((item) => item.id)).toEqual([stated.id])
+    expect(library?.projects[0].scope).toBe('organisation')
   })
 })
 

@@ -33,6 +33,7 @@ export function toPublicDocument(project: ForesightProject, state: Pick<WorkStat
 
 export function buildExport(state: WorkState, exportedAt = new Date().toISOString()): ProjectExport {
   const project = activeProject(state)
+  if (!project) throw new Error('There is no project to export.')
   return stripSecrets({
     format: 'izindlela-project',
     version: 2,

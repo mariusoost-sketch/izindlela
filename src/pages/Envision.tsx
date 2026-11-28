@@ -2,7 +2,7 @@ import { HiddenNote } from '../components/Bits'
 import { StageStrip } from '../components/StageStrip'
 import { Suggest } from '../components/Suggest'
 import { usePageTitle } from '../lib/title'
-import { useApp } from '../state/app-context'
+import { useApp, useProject } from '../state/app-context'
 
 const EXAMPLE = {
   mustBeTrue:
@@ -12,7 +12,8 @@ const EXAMPLE = {
 }
 
 export function Envision() {
-  const { project, state, setWorkshop } = useApp()
+  const project = useProject()
+  const { state, setWorkshop } = useApp()
   usePageTitle('Envision')
   const notes = project.workshop
   const example = project.kind === 'example'
