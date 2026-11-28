@@ -5,7 +5,7 @@ import { clampDrivers, scoreAll, scoreIndicator } from './model'
 import { inferPlacement, parsePlacementReply, placementLine } from './placement'
 import { acceptDraft, blankProject, exampleProject } from './projects'
 import { parseWdiPayload, wdiUrl } from './series'
-import { classifyProviderFailure, parseStageDraft, stagePromptFor } from './suggest'
+import { classifyProviderFailure, geminiResponseSchema, parseStageDraft, readableFallback, stagePromptFor } from './suggest'
 import { stateFromUnknown, initialState } from '../state/initial'
 
 const flat = { energy: 50, pathways: 50, fiscal: 50, climate: 40, trust: 50 }
@@ -171,6 +171,44 @@ describe('suggestions', () => {
     expect(items).toHaveLength(1)
     expect(items[0].apply).toBe('signal')
     expect(items[0].extra.cla).toBe('systemic')
+  })
+
+  it('accepts an envision reply that puts the field name in kind', () => {
+    const items = parseStageDraft(
+      'envision',
+      JSON.stringify({
+        items: [
+          { kind: 'dayInLife', field: 'dayInLife', heading: 'A Thursday', detail: 'The lights are ordinary.', note: '' },
+          { kind: 'mustBeTrue', field: 'mustBeTrue', heading: '', detail: 'A young person can name a route.', note: '' },
+          { kind: 'underneath', heading: '', detail: 'A promise kept in public.', note: '' },
+        ],
+      }),
+    )
+    expect(items.map((item) => item.apply)).toEqual(['workshop', 'workshop', 'workshop'])
+    expect(items.map((item) => item.extra.field)).toEqual(['dayInLife', 'mustBeTrue', 'underneath'])
+    expect(items[0].detail).toContain('lights')
+  })
+
+  it('coerces a wrong kind on the single-kind stages', () => {
+    expect(parseStageDraft('scan', '{"items":[{"kind":"evidence","heading":"Platform work","detail":"Uncertain.","note":"ILO"}]}')[0].apply).toBe('signal')
+    expect(parseStageDraft('explore', '{"items":[{"kind":"story","heading":"A mended compact","detail":"The bargain holds."}]}')[0].apply).toBe('scenario')
+    expect(parseStageDraft('design', '{"items":[{"kind":"move","heading":"A pathway compact","detail":"Join the route."}]}')[0].apply).toBe('option')
+    expect(parseStageDraft('adapt', '{"items":[{"kind":"signpost","heading":"Youth absorption","detail":"Rates do not move."}]}')[0].apply).toBe('indicator')
+  })
+
+  it('maps frame and map synonyms, and does not show raw JSON as the fallback', () => {
+    expect(parseStageDraft('frame', '{"items":[{"kind":"in-scope","detail":"Work in the region."}]}')[0].apply).toBe('boundary-in')
+    expect(parseStageDraft('map', '{"items":[{"kind":"force","heading":"Wages","detail":"Pay sets the doorway."}]}')[0].apply).toBe('node')
+    expect(parseStageDraft('map', '{"items":[{"kind":"link","detail":"Wages ease the cohort pressure.","source":"Wages","target":"Work"}]}')[0].apply).toBe('edge')
+    const jsonFallback = readableFallback('{"items":[{"kind":"nope"}]}')
+    expect(jsonFallback.json).toBe(true)
+    expect(jsonFallback.prose).toBe('')
+    const prose = readableFallback('```json\nA note a person could check.\n```')
+    expect(prose.json).toBe(false)
+    expect(prose.prose).toBe('A note a person could check.')
+    expect(stagePromptFor('envision', blankProject({ question: 'A question', scope: 'regional', aim: 'anticipate' }))).toContain('kind must be exactly "workshop"')
+    const schema = geminiResponseSchema('envision') as { properties: { items: { items: { properties: { kind: { enum: string[] } } } } } }
+    expect(schema.properties.items.items.properties.kind.enum).toEqual(['workshop'])
   })
 
   it('names a quota failure and a bad key without echoing the key', () => {

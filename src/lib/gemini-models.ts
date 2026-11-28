@@ -73,6 +73,7 @@ export async function completeGemini(input: {
   timeoutMs?: number
   retryMs?: number
   json?: boolean
+  schema?: Record<string, unknown>
   fetchImpl?: FetchLike
   sleep?: (ms: number) => Promise<void>
   onAttempt?: (info: { model: string; attempt: number }) => void
@@ -95,7 +96,9 @@ export async function completeGemini(input: {
           headers: { 'content-type': 'application/json', 'x-goog-api-key': input.apiKey },
           body: JSON.stringify({
             contents: [{ parts: [{ text: input.prompt }] }],
-            ...(input.json ? { generationConfig: { responseMimeType: 'application/json' } } : {}),
+            ...(input.json
+              ? { generationConfig: { responseMimeType: 'application/json', ...(input.schema ? { responseSchema: input.schema } : {}) } }
+              : {}),
           }),
         })
       } catch (error) {

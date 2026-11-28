@@ -10,7 +10,7 @@ import {
   subscribeSuggest,
   updateSuggestItems,
 } from '../lib/suggest-store'
-import { completeInBrowser, failureCopy, parseStageDraft, stagePromptFor } from '../lib/suggest'
+import { completeInBrowser, failureCopy, parseStageDraft, readableFallback, stagePromptFor } from '../lib/suggest'
 import { useApp, useProject } from '../state/app-context'
 import type { StageId } from '../types'
 
@@ -64,6 +64,7 @@ export function Suggest({ stage }: { stage: StageId }) {
               apiKey: llm.key,
               baseUrl: llm.baseUrl,
               prompt,
+              stage,
               onAttempt: ({ model, attempt }) => report(`Asking ${model}… (attempt ${attempt})`),
             })
         if (!result.ok) {
@@ -81,13 +82,26 @@ export function Suggest({ stage }: { stage: StageId }) {
         const drafts = parseStageDraft(stage, result.text)
         const model = result.provider.replace(/^gemini · /, '')
         if (!drafts.length) {
+          const fallback = readableFallback(result.text)
+          if (fallback.json && !fallback.prose) {
+            finishSuggest(projectId, stage, {
+              phase: 'error',
+              statusText: '',
+              model,
+              items: [],
+              raw: '',
+              error: "The model's reply couldn't be turned into draft items. Retry.",
+              provider: result.provider,
+            })
+            return
+          }
           finishSuggest(projectId, stage, {
             phase: 'raw',
             statusText: '',
             model,
             items: [],
-            raw: result.text,
-            error: 'The reply came back as prose. It is labelled as AI-drafted evidence, not a forecast. Nothing was written into the project.',
+            raw: fallback.prose,
+            error: 'The reply is shown as text. It is AI-drafted evidence, not a forecast. Nothing was written into the project.',
             provider: result.provider,
           })
           return

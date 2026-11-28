@@ -41,22 +41,23 @@ export function stagePrompt(stage: StageId, project: ForesightProject): string {
 
 const ASK: Record<StageId, string> = {
   locate:
-    'Draft a client sentence for what good looks like (kind "good") and a short context a newcomer could read (kind "context"). detail holds the sentence.',
+    'Draft a client sentence for what good looks like and a short context a newcomer could read. detail holds the sentence. kind must be exactly "good" or "context".',
   frame:
-    'Draft the frame. kind is boundary-in, boundary-out, actor, or cla. For cla, layer is litany, systemic, worldview, or myth, and detail is the reading. One item per line.',
+    'Draft the frame, one item per line. For a CLA reading, layer is litany, systemic, worldview, or myth, and detail is the reading. kind must be exactly "boundary-in", "boundary-out", "actor", or "cla".',
   scan:
-    'Draft up to five candidate signals for this question. kind is signal. heading is a short title, detail is the summary, note is a source a person could open, steep is social|technological|economic|environmental|political, cla is litany|systemic|worldview|myth. Include one sentence of uncertainty in the detail. Do not invent a precise number.',
+    'Draft up to five candidate signals. heading is a short title, detail is the summary, note is a source a person could open, steep is social|technological|economic|environmental|political, cla is litany|systemic|worldview|myth. Include one sentence of uncertainty in the detail. Do not invent a precise number. kind must be exactly "signal".',
   map:
-    'Draft forces and links. kind node: heading is the force, detail is how it acts, note is an assumption, steep and cla as above. kind edge: source and target are node headings you also drafted or names already in the project, polarity is positive or negative, lag is short, medium, or long, detail says why the link is only a working assumption. Existing nodes: ' +
-    '',
+    'Draft forces and links. For a force, heading is the name, detail is how it acts, note is an assumption. For a link, source and target are node headings, polarity is positive or negative, lag is short, medium, or long, and detail says why the link is only a working assumption. Existing nodes: ' +
+    '' +
+    ' kind must be exactly "node" or "edge".',
   explore:
-    'Draft up to three scenario logics. kind is scenario. heading is the pathway name, detail is the logic in a few sentences, note is assumptions separated by newlines. These are plausible stories to stress, not predictions.',
+    'Draft up to three scenario logics. heading is the pathway name, detail is the logic in a few sentences, note is assumptions separated by newlines. These are plausible stories to stress, not predictions. kind must be exactly "scenario".',
   envision:
-    'Draft workshop notes from inside a life, not a podium. kind is workshop. field is mustBeTrue, dayInLife, or underneath. detail is the note. One item for each field.',
+    'Draft workshop notes from inside a life, not a podium. One item for each field. detail is the note. kind must be exactly "workshop". field must be exactly "mustBeTrue", "dayInLife", or "underneath".',
   design:
-    'Draft up to three options a client could hold. kind is option. heading is the title, detail is the move, note is the first evidence to watch. Do not recommend one.',
+    'Draft up to three options a client could hold. heading is the title, detail is the move, note is the first evidence to watch. Do not recommend one. kind must be exactly "option".',
   adapt:
-    'Draft up to four indicators or signposts. kind is indicator. heading is the name, detail is what would surprise the story, note is where a person would read it. These are things to watch, not forecasts.',
+    'Draft up to four indicators or signposts. heading is the name, detail is what would surprise the story, note is where a person would read it. These are things to watch, not forecasts. kind must be exactly "indicator".',
 }
 
 export function stagePromptFor(stage: StageId, project: ForesightProject): string {
@@ -78,26 +79,52 @@ const KINDS: Record<StageId, DraftApply[]> = {
   adapt: ['indicator'],
 }
 
+const SYNONYM: Record<string, DraftApply> = {
+  good: 'good',
+  'good-looks-like': 'good',
+  'what-good-looks-like': 'good',
+  context: 'context',
+  'boundary-in': 'boundary-in',
+  'in-scope': 'boundary-in',
+  inside: 'boundary-in',
+  in: 'boundary-in',
+  'boundary-out': 'boundary-out',
+  'out-of-scope': 'boundary-out',
+  outside: 'boundary-out',
+  out: 'boundary-out',
+  actor: 'actor',
+  person: 'actor',
+  cla: 'cla',
+  layer: 'cla',
+  signal: 'signal',
+  node: 'node',
+  force: 'node',
+  edge: 'edge',
+  link: 'edge',
+  scenario: 'scenario',
+  workshop: 'workshop',
+  option: 'option',
+  indicator: 'indicator',
+}
+
 export function parseStageDraft(stage: StageId, text: string): DraftItem[] {
   const parsed = readJson(text)
   const items = Array.isArray(parsed?.items) ? parsed.items : []
-  const allowed = new Set(KINDS[stage])
   const drafts: DraftItem[] = []
   for (const item of items) {
     if (!item || typeof item !== 'object') continue
     const row = item as Record<string, unknown>
-    const apply = kindToApply(row.kind)
-    if (!apply || !allowed.has(apply)) continue
-    const heading = textOf(row.heading)
-    const detail = textOf(row.detail)
-    const note = textOf(row.note)
+    const resolved = resolveItem(stage, row)
+    const heading = textOf(row.heading) || textOf(row.title)
+    const detail = textOf(row.detail) || textOf(row.summary) || textOf(row.text)
+    const note = textOf(row.note) || (resolved.apply === 'signal' ? textOf(row.source) : '')
     if (!heading && !detail && !note) continue
     drafts.push({
       id: `draft-${drafts.length + 1}`,
       heading,
       detail,
       note,
-      apply,
+      apply: resolved.apply,
       extra: {
         steep: textOf(row.steep),
         cla: textOf(row.cla),
@@ -106,7 +133,7 @@ export function parseStageDraft(stage: StageId, text: string): DraftItem[] {
         lag: textOf(row.lag),
         source: textOf(row.source),
         target: textOf(row.target),
-        field: textOf(row.field),
+        field: resolved.field,
         assumptions: textOf(row.note),
       },
     })
@@ -115,24 +142,83 @@ export function parseStageDraft(stage: StageId, text: string): DraftItem[] {
   return drafts
 }
 
-function kindToApply(value: unknown): DraftApply | null {
-  const kind = textOf(value)
-  const map: Record<string, DraftApply> = {
-    good: 'good',
-    context: 'context',
-    'boundary-in': 'boundary-in',
-    'boundary-out': 'boundary-out',
-    actor: 'actor',
-    cla: 'cla',
-    signal: 'signal',
-    node: 'node',
-    edge: 'edge',
-    scenario: 'scenario',
-    workshop: 'workshop',
-    option: 'option',
-    indicator: 'indicator',
+function resolveItem(stage: StageId, row: Record<string, unknown>): { apply: DraftApply; field: string } {
+  const allowed = KINDS[stage]
+  const kindToken = normalizeToken(row.kind)
+  const fieldFromField = workshopField(normalizeToken(row.field))
+  const fieldFromKind = workshopField(kindToken)
+  const field = fieldFromField || fieldFromKind
+  if (allowed.length === 1) return { apply: allowed[0], field }
+  const mapped = SYNONYM[kindToken]
+  if (mapped && allowed.includes(mapped)) return { apply: mapped, field }
+  return { apply: allowed[0], field }
+}
+
+function workshopField(token: string): string {
+  const compact = token.replace(/-/g, '')
+  if (compact === 'mustbetrue') return 'mustBeTrue'
+  if (compact === 'dayinlife') return 'dayInLife'
+  if (compact === 'underneath') return 'underneath'
+  return ''
+}
+
+function normalizeToken(value: unknown): string {
+  return textOf(value)
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+}
+
+export function geminiResponseSchema(stage: StageId): Record<string, unknown> {
+  const properties: Record<string, unknown> = {
+    heading: { type: 'STRING' },
+    detail: { type: 'STRING' },
+    note: { type: 'STRING' },
+    kind: { type: 'STRING', enum: KINDS[stage] },
   }
-  return map[kind] ?? null
+  if (stage === 'envision') properties.field = { type: 'STRING', enum: ['mustBeTrue', 'dayInLife', 'underneath'] }
+  if (stage === 'scan' || stage === 'frame' || stage === 'map') {
+    properties.steep = { type: 'STRING' }
+    properties.cla = { type: 'STRING' }
+    properties.layer = { type: 'STRING' }
+  }
+  if (stage === 'map') {
+    properties.source = { type: 'STRING' }
+    properties.target = { type: 'STRING' }
+    properties.polarity = { type: 'STRING', enum: ['positive', 'negative'] }
+    properties.lag = { type: 'STRING', enum: ['short', 'medium', 'long'] }
+  }
+  return {
+    type: 'OBJECT',
+    properties: {
+      items: {
+        type: 'ARRAY',
+        items: { type: 'OBJECT', properties, required: ['kind', 'detail'] },
+      },
+    },
+    required: ['items'],
+  }
+}
+
+const PROSE_KEYS = ['heading', 'title', 'detail', 'summary', 'text', 'note']
+
+export function readableFallback(text: string): { json: boolean; prose: string } {
+  const stripped = text.replace(/```(?:json)?/gi, '').trim()
+  const parsed = readJson(stripped)
+  if (!parsed) return { json: false, prose: stripped }
+  return { json: true, prose: collectProse(parsed).trim() }
+}
+
+function collectProse(value: unknown, depth = 0): string {
+  if (depth > 6 || !value || typeof value !== 'object') return ''
+  if (Array.isArray(value)) return value.map((item) => collectProse(item, depth + 1)).filter(Boolean).join('\n\n')
+  const record = value as Record<string, unknown>
+  const lines = PROSE_KEYS.flatMap((key) => (typeof record[key] === 'string' && record[key].trim() ? [record[key].trim()] : []))
+  const nested = Object.entries(record)
+    .filter(([key]) => !PROSE_KEYS.includes(key))
+    .map(([, item]) => collectProse(item, depth + 1))
+    .filter(Boolean)
+  return [...lines, ...nested].join('\n\n')
 }
 
 function textOf(value: unknown): string {
@@ -181,12 +267,13 @@ export async function completeInBrowser(input: {
   apiKey: string
   baseUrl: string
   prompt: string
+  stage?: StageId
   onAttempt?: (info: { model: string; attempt: number }) => void
 }): Promise<CompleteResult> {
   const apiKey = input.apiKey.trim()
   if (!apiKey) return { ok: false, error: failureCopy('no-key'), reason: 'no-key' }
   try {
-    if (input.provider === 'gemini') return await callGemini(input.model, apiKey, input.prompt, input.onAttempt)
+    if (input.provider === 'gemini') return await callGemini(input.model, apiKey, input.prompt, input.onAttempt, input.stage)
     if (input.provider === 'openrouter') return await callOpenRouter(input.model, apiKey, input.prompt)
     return await callProxy(input.provider, input.model, apiKey, input.baseUrl, input.prompt)
   } catch {
@@ -199,6 +286,7 @@ async function callGemini(
   apiKey: string,
   prompt: string,
   onAttempt?: (info: { model: string; attempt: number }) => void,
+  stage?: StageId,
 ): Promise<CompleteResult> {
   const result = await completeGemini({
     apiKey,
@@ -208,6 +296,7 @@ async function callGemini(
     timeoutMs: BROWSER_GEMINI_TIMEOUT_MS,
     retryMs: BROWSER_GEMINI_RETRY_MS,
     json: true,
+    schema: stage ? geminiResponseSchema(stage) : undefined,
     onAttempt,
   })
   if (!result.ok) {
