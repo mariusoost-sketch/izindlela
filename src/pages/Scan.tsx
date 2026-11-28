@@ -256,7 +256,7 @@ export function Scan() {
           <p className="mt-2">
             {liveCount} series refreshed from the World Bank API for {countryName(project.country)} just now.
             {project.country === 'ZAF' && liveCount < series.length ? ` ${series.length - liveCount} stayed on the cached retrieval of ${WDI_RETRIEVED_ON}.` : ' Each card carries the official indicator name.'}
-            {missed ? ` ${missed} indicators did not return. No other country’s figures were substituted.` : ''}
+            {missed ? ` ${missed} ${missed === 1 ? 'indicator' : 'indicators'} did not return. No other country’s figures were substituted.` : ''}
           </p>
         ) : null}
         {project.country && series && failed ? (
@@ -266,8 +266,11 @@ export function Scan() {
               : `The live pull for ${countryName(project.country)} did not succeed. The South African cache is not shown in its place.`}
           </p>
         ) : null}
-        <p className="footnote mt-2">These numbers are evidence of the recent past. They are not a pathway to 2040. Modelled ILO unemployment is not the Statistics South Africa rate.</p>
-        {published.bundle?.findings ? (
+        <p className="footnote mt-2">
+          These numbers are evidence of the recent past. They are not a pathway to 2040.
+          {project.country === 'ZAF' ? ' Modelled ILO unemployment is not the Statistics South Africa rate.' : ' Modelled ILO unemployment is not a national statistical office rate.'}
+        </p>
+        {project.country === 'ZAF' && published.bundle?.findings ? (
           <div className="mt-4 border-t border-line pt-3">
             <p className="chip">Evidence · {published.bundle.findings.retrievedAt.slice(0, 16).replace('T', ' ')} UTC</p>
             <p className="mt-2 whitespace-pre-wrap leading-relaxed">{published.bundle.findings.text}</p>
@@ -277,7 +280,7 @@ export function Scan() {
             </p>
           </div>
         ) : null}
-        {published.status === 'ready' && !published.bundle?.series ? (
+        {project.country === 'ZAF' && published.status === 'ready' && !published.bundle?.series ? (
           <p className="footnote mt-3">The scheduled data file is not in this build yet. World Bank cards above still load in the browser, with the cached series as fallback.</p>
         ) : null}
       </div>
