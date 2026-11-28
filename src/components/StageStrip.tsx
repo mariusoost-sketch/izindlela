@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 import { STAGES } from '../data/stages'
+import { stageLabel } from '../lib/projects'
+import { useApp } from '../state/app-context'
 import type { StageId } from '../types'
 
 export function StageStrip({ current }: { current: StageId }) {
+  const { project } = useApp()
   return (
     <nav aria-label="Method progress" className="overflow-x-auto">
       <ol className="flex min-w-[52rem] gap-2">
@@ -17,7 +20,7 @@ export function StageStrip({ current }: { current: StageId }) {
               >
                 <span className="footnote block">{stage.n}</span>
                 <span className="block font-semibold">{stage.name}</span>
-                <span className="footnote block">{stage.state}</span>
+                <span className="footnote block">{stageLabel(project, stage.id)}</span>
               </Link>
             </li>
           )

@@ -1,40 +1,51 @@
 import { useEffect, useState } from 'react'
 import { HiddenNote, ShockMark } from '../components/Bits'
 import { StageStrip } from '../components/StageStrip'
+import { Suggest } from '../components/Suggest'
 import { SystemMap } from '../components/SystemMap'
 import { Spark } from '../components/Spark'
-import { MAP_EDGES, MAP_NODES } from '../data/system'
 import { CLA_LABEL, STEEP_LABEL, formatStat } from '../lib/labels'
 import type { LinkEstimate } from '../lib/published'
 import { latestPoint, loadSeries, seriesHref, type LoadedSeries } from '../lib/series'
 import { usePageTitle } from '../lib/title'
 import { usePublished } from '../lib/usePublished'
 import { useApp } from '../state/app-context'
+import type { ClaLayer, ProjectNode, Steep } from '../types'
 
 export function MapPage() {
-  const { state } = useApp()
-  const [selected, setSelected] = useState<{ id: string; kind: 'node' | 'edge' }>({ id: 'youth', kind: 'node' })
-  const [series, setSeries] = useState<LoadedSeries[]>([])
+  const { project, state, updateProject } = useApp()
+  const nodes = project.nodes
+  const edges = project.edges
+  const [selected, setSelected] = useState<{ id: string; kind: 'node' | 'edge' }>({ id: nodes[0]?.id ?? '', kind: 'node' })
+  const [seriesPack, setSeriesPack] = useState<{ country: string; series: LoadedSeries[] } | null>(null)
+  const [label, setLabel] = useState('')
+  const [summary, setSummary] = useState('')
+  const [steep, setSteep] = useState<Steep>('social')
+  const [cla, setCla] = useState<ClaLayer>('systemic')
   const published = usePublished()
   usePageTitle('Map & interpret')
 
   useEffect(() => {
+    if (!project.country) return
     let cancel = false
-    loadSeries().then((items) => {
-      if (!cancel) setSeries(items)
+    const country = project.country
+    loadSeries(country).then((result) => {
+      if (!cancel) setSeriesPack({ country, series: result.series })
     })
     return () => {
       cancel = true
     }
-  }, [])
+  }, [project.country])
+
+  const series = seriesPack && seriesPack.country === project.country ? seriesPack.series : []
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     document.getElementById(`node-${selected.id}`)?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
   }, [selected])
 
-  const node = MAP_NODES.find((item) => item.id === selected.id)
-  const edge = MAP_EDGES.find((item) => item.id === selected.id)
+  const node = nodes.find((item) => item.id === selected.id)
+  const edge = edges.find((item) => item.id === selected.id)
 
   return (
     <div>
@@ -44,11 +55,79 @@ export function MapPage() {
         <h1 className="serif mt-2 text-4xl md:text-5xl">Map & interpret</h1>
         <p className="lede mt-3">A working drawing of how the forces act on each other. A solid blue arrow is a positive link. A dashed navy arrow is a negative link. A dotted line is contested and carries no weight.</p>
       </header>
+      <Suggest stage="map" />
+      {project.kind === 'own' ? (
+        <form
+          className="card mt-4 grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!label.trim()) return
+            const id = crypto.randomUUID()
+            updateProject((item) => ({
+              ...item,
+              nodes: [
+                ...item.nodes,
+                {
+                  id,
+                  label: label.trim(),
+                  summary: summary.trim(),
+                  steep,
+                  cla,
+                  stability: 'emergent',
+                  x: 80 + (item.nodes.length % 4) * 180,
+                  y: 80 + Math.floor(item.nodes.length / 4) * 150,
+                  assumptions: [],
+                  sources: [],
+                  origin: 'own',
+                },
+              ],
+            }))
+            setLabel('')
+            setSummary('')
+            setSelected({ id, kind: 'node' })
+          }}
+        >
+          <h2 className="font-semibold">Add a node</h2>
+          <label className="field">
+            <span>Label</span>
+            <input value={label} onChange={(event) => setLabel(event.target.value)} required />
+          </label>
+          <label className="field">
+            <span>How it acts</span>
+            <textarea value={summary} onChange={(event) => setSummary(event.target.value)} />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="field">
+              <span>STEEP</span>
+              <select value={steep} onChange={(event) => setSteep(event.target.value as Steep)}>
+                {Object.entries(STEEP_LABEL).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>CLA</span>
+              <select value={cla} onChange={(event) => setCla(event.target.value as ClaLayer)}>
+                {Object.entries(CLA_LABEL).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <button type="submit" className="btn w-fit">
+            Add node
+          </button>
+        </form>
+      ) : null}
       <div className="mt-6 grid gap-4 xl:grid-cols-[240px_1fr]">
         <div>
           <h2 className="font-semibold">Nodes</h2>
           <ul className="mt-2 grid max-h-[640px] gap-1 overflow-y-auto">
-            {MAP_NODES.map((item) => (
+            {nodes.map((item) => (
               <li key={item.id}>
                 <button
                   id={`node-${item.id}`}
@@ -67,16 +146,20 @@ export function MapPage() {
             ))}
           </ul>
         </div>
-        <SystemMap selectedId={selected.id} onSelect={(id, kind) => id && setSelected({ id, kind })} />
+        {nodes.length ? (
+          <SystemMap nodes={nodes} edges={edges} selectedId={selected.id} onSelect={(id, kind) => id && setSelected({ id, kind })} />
+        ) : (
+          <p className="card">No nodes yet. Add a force, or accept a suggestion. The drawing stays empty until then.</p>
+        )}
       </div>
       <section className="mt-4" aria-live="polite">
         {node && selected.kind === 'node' ? (
-          <NodeDetail nodeId={node.id} series={series} stealth={state.stealth} />
+          <NodeDetail node={node} series={series} stealth={state.stealth} country={project.country || 'ZAF'} />
         ) : edge && selected.kind === 'edge' ? (
           <article className="card">
-            <p className="footnote">Link</p>
+            <p className="footnote">Link{edge.origin === 'ai' ? ' · AI-drafted evidence, not a forecast' : ''}</p>
             <h2 className="serif mt-1 text-3xl">
-              {MAP_NODES.find((item) => item.id === edge.source)?.label} → {MAP_NODES.find((item) => item.id === edge.target)?.label}
+              {nodes.find((item) => item.id === edge.source)?.label} → {nodes.find((item) => item.id === edge.target)?.label}
             </h2>
             <p className="mt-3">
               <span className="font-semibold">{edge.polarity === 'positive' ? 'Positive' : 'Negative'}</span>
@@ -145,14 +228,12 @@ function EstimateBlock({ estimate, method, ifs }: { estimate: LinkEstimate | nul
   )
 }
 
-function NodeDetail({ nodeId, series, stealth }: { nodeId: string; series: LoadedSeries[]; stealth: boolean }) {
-  const node = MAP_NODES.find((item) => item.id === nodeId)
-  if (!node) return null
+function NodeDetail({ node, series, stealth, country }: { node: ProjectNode; series: LoadedSeries[]; stealth: boolean; country: string }) {
   const attached = series.filter((item) => node.series?.includes(item.code))
   return (
     <article className="card">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip">Example reading</span>
+        <span className="chip">{node.origin === 'example' ? 'Example reading' : node.origin === 'ai' ? 'AI-drafted evidence' : 'This project'}</span>
         <span className="chip">{STEEP_LABEL[node.steep]}</span>
         <span className="chip">{CLA_LABEL[node.cla]}</span>
         <span className="chip">{node.stability}</span>
@@ -179,7 +260,7 @@ function NodeDetail({ nodeId, series, stealth }: { nodeId: string; series: Loade
                     <p className="footnote">{item.name}</p>
                     <Spark points={item.points} />
                     <p className="footnote mt-1">{item.origin === 'live' ? 'Live series' : 'Cached series'} · {item.note}</p>
-                    <a className="text-link" href={seriesHref(item.code)} target="_blank" rel="noreferrer">
+                    <a className="text-link" href={seriesHref(item.code, country)} target="_blank" rel="noreferrer">
                       Open the series
                     </a>
                   </li>

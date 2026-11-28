@@ -10,6 +10,7 @@ import { Explore } from './pages/Explore'
 import { Frame } from './pages/Frame'
 import { Home } from './pages/Home'
 import { Landing } from './pages/Landing'
+import { NewProject } from './pages/NewProject'
 import { Scan } from './pages/Scan'
 
 const MapPage = lazy(() => import('./pages/MapPage').then((module) => ({ default: module.MapPage })))
@@ -37,6 +38,7 @@ export function App() {
       <Route element={<RequireSession />}>
         <Route element={<Shell />}>
           <Route path="/project" element={<Home />} />
+          <Route path="/project/new" element={<NewProject />} />
           <Route path="/project/frame" element={<Frame />} />
           <Route path="/project/scan" element={<Scan />} />
           <Route

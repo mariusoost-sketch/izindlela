@@ -3,7 +3,9 @@ import { Empty, ShockMark } from '../components/Bits'
 import { Spark } from '../components/Spark'
 import { StageStrip } from '../components/StageStrip'
 import { WDI_RETRIEVED_ON } from '../data/wdi'
-import { EXAMPLE_SIGNALS, type ExampleSignal } from '../data/signals'
+import { Suggest } from '../components/Suggest'
+import { countryName } from '../lib/projects'
+import type { ProjectSignal } from '../types'
 import { CLA_LABEL, STEEP_LABEL, formatCalled, formatStat, hiddenLayer } from '../lib/labels'
 import { latestPublished, type PublishedNewsItem } from '../lib/published'
 import { latestPoint, loadSeries, seriesHref, type LoadedSeries } from '../lib/series'
@@ -11,6 +13,8 @@ import { usePublished } from '../lib/usePublished'
 import { usePageTitle } from '../lib/title'
 import { useApp } from '../state/app-context'
 import type { ClaLayer, Steep } from '../types'
+
+const EMPTY_SERIES: LoadedSeries[] = []
 
 type FeedItem = {
   id: string
@@ -22,27 +26,28 @@ type FeedItem = {
   steep: Steep
   cla: ClaLayer
   shock?: boolean
-  kind: 'example' | 'live' | 'cache' | 'published' | 'headline'
+  kind: 'example' | 'own' | 'ai' | 'live' | 'cache' | 'published' | 'headline'
   points?: LoadedSeries['points']
   sort: string
 }
 
-function fromExample(signal: ExampleSignal): FeedItem {
+function fromProject(signal: ProjectSignal): FeedItem {
   return {
     id: signal.id,
     title: signal.title,
     summary: signal.summary,
     source: signal.source,
+    href: signal.href,
     dateLabel: formatCalled(signal.date),
     steep: signal.steep,
     cla: signal.cla,
     shock: signal.shock,
-    kind: 'example',
+    kind: signal.origin === 'ai' ? 'ai' : signal.origin === 'own' ? 'own' : 'example',
     sort: signal.date,
   }
 }
 
-function fromSeries(series: LoadedSeries): FeedItem {
+function fromSeries(series: LoadedSeries, country: string): FeedItem {
   const latest = latestPoint(series)
   const unit = series.unit === '%' ? '%' : ''
   return {
@@ -50,7 +55,7 @@ function fromSeries(series: LoadedSeries): FeedItem {
     title: series.name,
     summary: `${formatStat(latest.value)}${unit} in ${latest.year}. ${series.note}`,
     source: 'World Bank, World Development Indicators',
-    href: seriesHref(series.code),
+    href: seriesHref(series.code, country),
     dateLabel: String(latest.year),
     steep: series.steep,
     cla: 'litany',
@@ -99,9 +104,13 @@ function publishedCards(bundle: ReturnType<typeof usePublished>['bundle']): Feed
 }
 
 export function Scan() {
-  const { state, toggleStar, dismissSignal, restoreSignal, addComment } = useApp()
-  const [series, setSeries] = useState<LoadedSeries[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { project, state, toggleStar, dismissSignal, restoreSignal, addComment, updateProject } = useApp()
+  const [pack, setPack] = useState<{ country: string; series: LoadedSeries[]; missed: number; failed: boolean } | null>(null)
+  const [draftTitle, setDraftTitle] = useState('')
+  const [draftSummary, setDraftSummary] = useState('')
+  const [draftSource, setDraftSource] = useState('')
+  const [draftSteep, setDraftSteep] = useState<Steep>('social')
+  const [draftCla, setDraftCla] = useState<ClaLayer>('litany')
   const [steep, setSteep] = useState<Steep | 'all'>('all')
   const [cla, setCla] = useState<ClaLayer | 'all'>('all')
   const [query, setQuery] = useState('')
@@ -113,31 +122,42 @@ export function Scan() {
   usePageTitle('Scan')
 
   useEffect(() => {
+    if (!project.country) return
     let cancel = false
-    loadSeries()
-      .then((items) => {
+    const country = project.country
+    loadSeries(country)
+      .then((result) => {
         if (cancel) return
-        setSeries(items)
-        setFailed(items.every((item) => item.origin === 'cache'))
+        setPack({
+          country,
+          series: result.series,
+          missed: result.missed,
+          failed: country === 'ZAF' ? result.series.every((item) => item.origin === 'cache') : result.series.length === 0,
+        })
       })
       .catch(() => {
-        if (!cancel) setFailed(true)
+        if (!cancel) setPack({ country, series: [], missed: 0, failed: true })
       })
     return () => {
       cancel = true
     }
-  }, [])
+  }, [project.country])
+
+  const ready = pack && pack.country === project.country ? pack : null
+  const series = project.country ? (ready?.series ?? null) : EMPTY_SERIES
+  const missed = ready?.missed ?? 0
+  const failed = ready?.failed ?? false
 
   const feed = useMemo(() => {
-    const live = (series ?? []).map(fromSeries)
-    const extra = publishedCards(published.bundle)
-    return [...extra, ...live, ...EXAMPLE_SIGNALS.map(fromExample)].sort((a, b) => b.sort.localeCompare(a.sort))
-  }, [series, published.bundle])
+    const live = (series ?? []).map((item) => fromSeries(item, project.country))
+    const extra = project.country === 'ZAF' ? publishedCards(published.bundle) : []
+    return [...project.signals.map(fromProject), ...extra, ...live].sort((a, b) => b.sort.localeCompare(a.sort))
+  }, [series, published.bundle, project.signals, project.country])
 
   const hiddenCount = feed.filter((item) => hiddenLayer(item.cla, state.stealth)).length
   const visible = feed.filter((item) => {
     if (hiddenLayer(item.cla, state.stealth)) return false
-    const interaction = state.signals[item.id]
+    const interaction = project.signalNotes[item.id]
     if (interaction?.dismissed && !showDismissed) return false
     if (starredOnly && !interaction?.starred) return false
     if (shockOnly && !item.shock) return false
@@ -160,18 +180,90 @@ export function Scan() {
         <h1 className="serif mt-2 text-4xl md:text-5xl">Scan</h1>
         <p className="lede mt-3">Evidence from the world, tagged by STEEP and by Causal Layered Analysis. Star what the room should keep. Dismiss what it should set down. A comment is a person’s judgement.</p>
       </header>
+      <Suggest stage="scan" />
+      {project.kind === 'own' ? (
+        <form
+          className="card mt-4 grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!draftTitle.trim()) return
+            updateProject((item) => ({
+              ...item,
+              signals: [
+                {
+                  id: crypto.randomUUID(),
+                  title: draftTitle.trim(),
+                  summary: draftSummary.trim(),
+                  source: draftSource.trim() || 'Noted in this project.',
+                  date: new Date().toISOString().slice(0, 10),
+                  steep: draftSteep,
+                  cla: draftCla,
+                  origin: 'own',
+                },
+                ...item.signals,
+              ],
+            }))
+            setDraftTitle('')
+            setDraftSummary('')
+            setDraftSource('')
+          }}
+        >
+          <h2 className="font-semibold">Add a signal</h2>
+          <label className="field">
+            <span>Title</span>
+            <input value={draftTitle} onChange={(event) => setDraftTitle(event.target.value)} required />
+          </label>
+          <label className="field">
+            <span>Summary</span>
+            <textarea value={draftSummary} onChange={(event) => setDraftSummary(event.target.value)} />
+          </label>
+          <label className="field">
+            <span>Source</span>
+            <input value={draftSource} onChange={(event) => setDraftSource(event.target.value)} placeholder="A page a person could open" />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="field">
+              <span>STEEP</span>
+              <select value={draftSteep} onChange={(event) => setDraftSteep(event.target.value as Steep)}>
+                {Object.entries(STEEP_LABEL).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>CLA</span>
+              <select value={draftCla} onChange={(event) => setDraftCla(event.target.value as ClaLayer)}>
+                {Object.entries(CLA_LABEL).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <button type="submit" className="btn w-fit">
+            Add signal
+          </button>
+        </form>
+      ) : null}
       <div className="card mt-6" role="status" aria-live="polite" aria-busy={series === null}>
-        <h2 className="font-semibold">World Bank proof of concept</h2>
-        {series === null ? <p className="mt-2">Checking the World Bank API for South Africa.</p> : null}
-        {series && !failed ? (
+        <h2 className="font-semibold">World Bank series{project.country ? ` · ${countryName(project.country)}` : ''}</h2>
+        {!project.country ? <p className="mt-2">No country is set, so the World Bank is not called. Choose one on Locate when a single country is the system. You can still add signals by hand.</p> : null}
+        {project.country && series === null ? <p className="mt-2">Checking the World Bank API for {countryName(project.country)}.</p> : null}
+        {project.country && series && !failed ? (
           <p className="mt-2">
-            {liveCount} series refreshed from the World Bank API just now.
-            {liveCount < series.length ? ` ${series.length - liveCount} stayed on the cached retrieval of ${WDI_RETRIEVED_ON}.` : ' Each card carries the official indicator name.'}
+            {liveCount} series refreshed from the World Bank API for {countryName(project.country)} just now.
+            {project.country === 'ZAF' && liveCount < series.length ? ` ${series.length - liveCount} stayed on the cached retrieval of ${WDI_RETRIEVED_ON}.` : ' Each card carries the official indicator name.'}
+            {missed ? ` ${missed} indicators did not return. No other country’s figures were substituted.` : ''}
           </p>
         ) : null}
-        {series && failed ? (
+        {project.country && series && failed ? (
           <p className="mt-2">
-            The live pull did not succeed. The cached public series from {WDI_RETRIEVED_ON} is shown. No substitute figures were invented.
+            {project.country === 'ZAF'
+              ? `The live pull did not succeed. The cached public series from ${WDI_RETRIEVED_ON} is shown. No substitute figures were invented.`
+              : `The live pull for ${countryName(project.country)} did not succeed. The South African cache is not shown in its place.`}
           </p>
         ) : null}
         <p className="footnote mt-2">These numbers are evidence of the recent past. They are not a pathway to 2040. Modelled ILO unemployment is not the Statistics South Africa rate.</p>
@@ -240,12 +332,14 @@ export function Scan() {
       ) : (
         <ol className="mt-4 grid gap-3">
           {visible.map((item) => {
-            const interaction = state.signals[item.id] ?? { starred: false, dismissed: false, comments: [] }
+            const interaction = project.signalNotes[item.id] ?? { starred: false, dismissed: false, comments: [] }
             const open = openId === item.id
             return (
               <li key={item.id} className="card">
                 <div className="flex flex-wrap items-center gap-2">
                   {item.kind === 'example' ? <span className="chip">Example</span> : null}
+                  {item.kind === 'own' ? <span className="chip">This project</span> : null}
+                  {item.kind === 'ai' ? <span className="chip">AI-drafted evidence</span> : null}
                   {item.kind === 'live' ? <span className="chip">Live series</span> : null}
                   {item.kind === 'cache' ? <span className="chip">Cached series</span> : null}
                   {item.kind === 'published' ? <span className="chip">Scheduled pull</span> : null}

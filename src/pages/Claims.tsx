@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Field } from '../components/Bits'
-import { EXAMPLE_CLAIMS, type LedgerClaim } from '../data/claims'
+import type { LedgerClaim } from '../data/claims'
+import { claimRows } from '../lib/projects'
 import { CONFIDENCE_LABEL, OUTCOME_LABEL, STRUCTURE_LABEL, formatCalled } from '../lib/labels'
 import { usePageTitle } from '../lib/title'
 import { useApp } from '../state/app-context'
@@ -9,14 +10,14 @@ import type { Confidence, Outcome, Structure } from '../types'
 type Filter = 'all' | 'open' | 'closed' | 'withdrawn'
 
 export function Claims({ canRecord }: { canRecord: boolean }) {
-  const { state, addClaim } = useApp()
+  const { project, addClaim } = useApp()
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   const url = `${window.location.origin}${base}/#/claims`
   usePageTitle('Claims ledger')
 
-  const rows: LedgerClaim[] = [...state.addedClaims, ...EXAMPLE_CLAIMS]
+  const rows: LedgerClaim[] = claimRows(project)
   const visible = rows.filter((claim) => {
     if (filter === 'open' && claim.outcome !== 'open') return false
     if (filter === 'closed' && (claim.outcome === 'open' || claim.outcome === 'withdrawn')) return false

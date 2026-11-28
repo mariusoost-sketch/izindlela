@@ -1,6 +1,6 @@
 import { HiddenNote } from '../components/Bits'
 import { StageStrip } from '../components/StageStrip'
-import { PROJECT } from '../data/project'
+import { Suggest } from '../components/Suggest'
 import { usePageTitle } from '../lib/title'
 import { useApp } from '../state/app-context'
 
@@ -12,9 +12,10 @@ const EXAMPLE = {
 }
 
 export function Envision() {
-  const { state, setWorkshop } = useApp()
+  const { project, state, setWorkshop } = useApp()
   usePageTitle('Envision')
-  const notes = state.workshop
+  const notes = project.workshop
+  const example = project.kind === 'example'
   return (
     <div>
       <StageStrip current="envision" />
@@ -22,27 +23,30 @@ export function Envision() {
       <header className="mt-8">
         <p className="eyebrow">06 · Envision</p>
         <h1 className="serif mt-2 text-4xl md:text-5xl">Envision</h1>
-        <p className="lede mt-4">Stay with the question a moment longer than is comfortable. Write from inside a life, not from a podium. The example beside each prompt is not your note.</p>
+        <p className="lede mt-4">Stay with the question a moment longer than is comfortable. Write from inside a life, not from a podium. {example ? 'The example beside each prompt is not your note.' : 'The fields start empty.'}</p>
       </header>
+      <Suggest stage="envision" />
       <ol className="mt-10 grid gap-10">
         <li>
           <p className="eyebrow">01</p>
           <h2 className="serif mt-2 text-3xl">The question, in one breath</h2>
-          <p className="serif mt-4 text-2xl leading-snug">{PROJECT.question}</p>
+          <p className="serif mt-4 text-2xl leading-snug">{project.question}</p>
         </li>
         <li>
           <p className="eyebrow">02</p>
           <h2 className="serif mt-2 text-3xl">What good looks like</h2>
           <p className="footnote mt-2">In the client’s words.</p>
-          <p className="serif mt-4 text-2xl italic leading-snug">“{PROJECT.goodLooksLike}”</p>
+          <p className="serif mt-4 text-2xl italic leading-snug">“{project.goodLooksLike || 'Not written yet.'}”</p>
         </li>
         <li>
           <p className="eyebrow">03</p>
           <h2 className="serif mt-2 text-3xl">What would have to be true</h2>
-          <blockquote className="mt-4 border-l-2 border-cusp pl-4">
-            <p className="footnote">Example</p>
-            <p className="mt-1">{EXAMPLE.mustBeTrue}</p>
-          </blockquote>
+          {example ? (
+            <blockquote className="mt-4 border-l-2 border-cusp pl-4">
+              <p className="footnote">Example</p>
+              <p className="mt-1">{EXAMPLE.mustBeTrue}</p>
+            </blockquote>
+          ) : null}
           {notes.mustBeTrue.trim() ? null : <p className="footnote mt-3">Nothing written in this browser yet.</p>}
           <label className="field mt-3">
             <span>This room’s words</span>
@@ -52,10 +56,12 @@ export function Envision() {
         <li>
           <p className="eyebrow">04</p>
           <h2 className="serif mt-2 text-3xl">A day in 2040</h2>
-          <blockquote className="mt-4 border-l-2 border-cusp pl-4">
-            <p className="footnote">Example</p>
-            <p className="mt-1">{EXAMPLE.day}</p>
-          </blockquote>
+          {example ? (
+            <blockquote className="mt-4 border-l-2 border-cusp pl-4">
+              <p className="footnote">Example</p>
+              <p className="mt-1">{EXAMPLE.day}</p>
+            </blockquote>
+          ) : null}
           {notes.dayInLife.trim() ? null : <p className="footnote mt-3">Nothing written in this browser yet.</p>}
           <label className="field mt-3">
             <span>A day, from inside a life</span>
@@ -72,10 +78,12 @@ export function Envision() {
             </div>
           ) : (
             <>
-              <blockquote className="mt-4 border-l-2 border-cusp pl-4">
-                <p className="footnote">Example</p>
-                <p className="mt-1">{EXAMPLE.underneath}</p>
-              </blockquote>
+              {example ? (
+                <blockquote className="mt-4 border-l-2 border-cusp pl-4">
+                  <p className="footnote">Example</p>
+                  <p className="mt-1">{EXAMPLE.underneath}</p>
+                </blockquote>
+              ) : null}
               {notes.underneath.trim() ? null : <p className="footnote mt-3">Nothing written in this browser yet.</p>}
               <label className="field mt-3">
                 <span>The myth this room is standing in</span>

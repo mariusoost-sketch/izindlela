@@ -1,13 +1,15 @@
 import cytoscape from 'cytoscape'
 import { useEffect, useRef } from 'react'
-import { MAP_EDGES, MAP_NODES } from '../data/system'
+import type { ProjectEdge, ProjectNode } from '../types'
 
 type Props = {
+  nodes: ProjectNode[]
+  edges: ProjectEdge[]
   selectedId: string | null
   onSelect: (id: string | null, kind: 'node' | 'edge') => void
 }
 
-export function SystemMap({ selectedId, onSelect }: Props) {
+export function SystemMap({ nodes, edges, selectedId, onSelect }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const cyRef = useRef<cytoscape.Core | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -21,12 +23,12 @@ export function SystemMap({ selectedId, onSelect }: Props) {
     const cy = cytoscape({
       container: host.current,
       elements: [
-        ...MAP_NODES.map((node) => ({
+        ...nodes.map((node) => ({
           data: { id: node.id, label: node.label },
           position: { x: node.x, y: node.y },
           classes: node.shock ? 'shock' : undefined,
         })),
-        ...MAP_EDGES.map((edge) => ({
+        ...edges.map((edge) => ({
           data: {
             id: edge.id,
             source: edge.source,
@@ -103,7 +105,7 @@ export function SystemMap({ selectedId, onSelect }: Props) {
     cy.on('tap', (event) => {
       if (event.target === cy) onSelectRef.current(null, 'node')
     })
-    cy.fit(undefined, 28)
+    if (nodes.length) cy.fit(undefined, 28)
     const observer = new ResizeObserver(() => cy.resize())
     observer.observe(host.current)
     return () => {
@@ -111,7 +113,7 @@ export function SystemMap({ selectedId, onSelect }: Props) {
       cy.destroy()
       cyRef.current = null
     }
-  }, [])
+  }, [nodes, edges])
 
   useEffect(() => {
     const cy = cyRef.current
@@ -128,7 +130,7 @@ export function SystemMap({ selectedId, onSelect }: Props) {
           Fit the map
         </button>
       </div>
-      <div ref={host} className="h-[640px]" role="img" aria-label="Systems map of the example project. Use the node list to inspect each element." />
+      <div ref={host} className="h-[640px]" role="img" aria-label="Systems map. Use the node list to inspect each element." />
     </div>
   )
 }

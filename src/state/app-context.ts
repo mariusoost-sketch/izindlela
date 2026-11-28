@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { AimId, Confidence, Drivers, Judgement, Outcome, ProviderId, ScopeId, Structure, WorkState } from '../types'
+import type { AimId, Confidence, Drivers, ForesightProject, Judgement, Outcome, ProviderId, ScopeId, Structure, WorkState } from '../types'
+import type { NewProjectInput } from '../lib/projects'
 
 export type AppContextValue = {
   state: WorkState
+  project: ForesightProject
   enter: (name: string) => void
   leave: () => void
   adoptSession: (session: NonNullable<WorkState['session']>) => void
@@ -17,7 +19,7 @@ export type AppContextValue = {
   dismissSignal: (id: string) => void
   restoreSignal: (id: string) => void
   addComment: (id: string, text: string) => void
-  setWorkshop: (patch: Partial<WorkState['workshop']>) => void
+  setWorkshop: (patch: Partial<ForesightProject['workshop']>) => void
   judgeOption: (id: string, judgement: Judgement | null) => void
   setLearningLog: (value: string) => void
   setScenario: (id: string) => void
@@ -37,6 +39,10 @@ export type AppContextValue = {
   importWork: (raw: unknown) => string | null
   resetWork: () => void
   replaceWork: (work: WorkState) => void
+  updateProject: (recipe: (project: ForesightProject) => ForesightProject) => void
+  createProject: (input: NewProjectInput) => string
+  switchProject: (id: string) => void
+  deleteProject: (id: string) => void
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)

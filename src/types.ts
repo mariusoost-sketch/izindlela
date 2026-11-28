@@ -80,22 +80,126 @@ export type SenseResult = {
   text: string
 }
 
-export type WorkState = {
-  version: 1
-  session: Session | null
-  stealth: boolean
-  region: string
-  llm: LlmSettings
-  signals: Record<string, SignalInteraction>
+export type ContentOrigin = 'example' | 'own' | 'ai'
+
+export type ProjectSignal = {
+  id: string
+  title: string
+  summary: string
+  source: string
+  date: string
+  steep: Steep
+  cla: ClaLayer
+  shock?: boolean
+  href?: string
+  origin: ContentOrigin
+}
+
+export type ProjectNode = {
+  id: string
+  label: string
+  steep: Steep
+  cla: ClaLayer
+  shock?: boolean
+  stability: Stability
+  x: number
+  y: number
+  summary: string
+  assumptions: string[]
+  sources: string[]
+  series?: string[]
+  probability?: string
+  worldview?: string
+  myth?: string
+  origin: ContentOrigin
+}
+
+export type ProjectEdge = {
+  id: string
+  source: string
+  target: string
+  polarity: 'positive' | 'negative'
+  lag: 'short' | 'medium' | 'long'
+  contested?: boolean
+  note: string
+  origin: ContentOrigin
+}
+
+export type ProjectScenario = {
+  id: string
+  name: string
+  gist: string
+  pathway: string
+  clientTest: string
+  assumptions: string[]
+  drivers: Drivers
+  layers: { id: ClaLayer; text: string }[]
+  origin: ContentOrigin
+}
+
+export type ProjectOption = {
+  id: string
+  title: string
+  move: string
+  holders: string
+  asks: string
+  watch: string
+  stop: string
+  origin: ContentOrigin
+}
+
+export type ProjectIndicator = {
+  id: string
+  name: string
+  surprise: string
+  where: string
+  next: string
+  origin: ContentOrigin
+}
+
+export type ForesightProject = {
+  id: string
+  kind: 'example' | 'own'
+  title: string
+  question: string
+  context: string
+  client: string
+  horizon: string
+  waypoint: string
+  country: string
+  scope: ScopeId
+  aim: AimId
+  goodLooksLike: string
+  boundariesIn: string[]
+  boundariesOut: string[]
+  actors: string[]
+  cla: { id: ClaLayer; text: string }[]
+  signals: ProjectSignal[]
+  nodes: ProjectNode[]
+  edges: ProjectEdge[]
+  scenarios: ProjectScenario[]
+  options: ProjectOption[]
+  indicators: ProjectIndicator[]
   workshop: Workshop
   held: Record<string, Judgement>
   learningLog: string
   scenarioId: string
   drivers: Drivers | null
-  addedClaims: UserClaim[]
-  locateAim: AimId | null
-  locateScope: ScopeId | null
+  claims: UserClaim[]
+  signalNotes: Record<string, SignalInteraction>
+  gridAim: AimId | null
+  gridScope: ScopeId | null
+}
+
+export type WorkState = {
+  version: 2
+  session: Session | null
+  stealth: boolean
+  region: string
+  llm: LlmSettings
   lastSense: SenseResult | null
+  activeId: string
+  projects: ForesightProject[]
 }
 
 export type PublicDocument = {

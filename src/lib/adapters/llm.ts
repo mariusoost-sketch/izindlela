@@ -10,14 +10,14 @@ export function proxyUrl(): string {
 
 export function sensingPrompt(question: string): string {
   return [
-    'You are a sensing agent in the Izindlela foresight pilot.',
+    'You are a sensing agent in the Izindlela foresight portal.',
     'Return evidence a person could check. Do not recommend a strategy. Do not assign a probability unless you can say the causal structure is stable, and say so explicitly when it is not.',
     'If you are unsure of a figure, say so. Do not invent one.',
     '',
     `Project question: ${question}`,
     '',
-    'Name up to five pieces of evidence a South African inclusive-growth scan should not ignore. For each: a source a person could open, a STEEP tag, a CLA layer (litany, systemic, worldview, or myth), and one sentence of uncertainty.',
-    'Close by labelling the reply as evidence.',
+    'Name up to five pieces of evidence this scan should not ignore. For each: a source a person could open, a STEEP tag, a CLA layer (litany, systemic, worldview, or myth), and one sentence of uncertainty.',
+    'Close by labelling the reply as evidence, not a forecast.',
   ].join('\n')
 }
 

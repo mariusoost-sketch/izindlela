@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { LayerList } from '../components/Bits'
 import { StageStrip } from '../components/StageStrip'
-import { SCENARIOS, scenarioById } from '../data/scenarios'
+import { Suggest } from '../components/Suggest'
 import { INDICATORS, scoreAll, shiftWord } from '../lib/model'
+import { NEUTRAL_DRIVERS } from '../lib/projects'
 import { usePageTitle } from '../lib/title'
 import { useApp } from '../state/app-context'
 import { activeDrivers } from '../state/drivers'
@@ -16,11 +18,15 @@ const DRIVER_COPY: Record<DriverId, { label: string; hint: string }> = {
 }
 
 export function Explore() {
-  const { state, setScenario, setDriver, resetDrivers } = useApp()
+  const { project, state, setScenario, setDriver, resetDrivers, updateProject } = useApp()
+  const [name, setName] = useState('')
+  const [logic, setLogic] = useState('')
+  const [assumptions, setAssumptions] = useState('')
   usePageTitle('Explore')
-  const scenario = scenarioById(state.scenarioId)
-  const drivers = activeDrivers(state)
-  const base = scoreAll(scenario.drivers)
+  const scenarios = project.scenarios
+  const scenario = scenarios.find((item) => item.id === project.scenarioId) ?? scenarios[0]
+  const drivers = activeDrivers(project)
+  const base = scenario ? scoreAll(scenario.drivers) : scoreAll(drivers)
   const now = scoreAll(drivers)
 
   function move(id: DriverId, value: number) {
@@ -33,17 +39,70 @@ export function Explore() {
       <header className="mt-6 max-w-3xl">
         <p className="eyebrow">05 · Explore</p>
         <h1 className="serif mt-2 text-4xl md:text-5xl">Explore</h1>
-        <p className="lede mt-3">Four pathways, side by side. They are plausible stories for the room to stress, not futures the project predicts.</p>
+        <p className="lede mt-3">Pathways, side by side. They are plausible stories for the room to stress, not futures the project predicts.</p>
       </header>
+      <Suggest stage="explore" />
+      {project.kind === 'own' ? (
+        <form
+          className="card mt-4 grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (!name.trim() && !logic.trim()) return
+            const id = crypto.randomUUID()
+            updateProject((item) => ({
+              ...item,
+              scenarioId: item.scenarioId || id,
+              scenarios: [
+                ...item.scenarios,
+                {
+                  id,
+                  name: name.trim() || 'Untitled pathway',
+                  gist: logic.trim(),
+                  pathway: '',
+                  clientTest: 'Held up against the project question. Not a forecast.',
+                  assumptions: assumptions.split('\n').map((line) => line.trim()).filter(Boolean),
+                  drivers: { ...NEUTRAL_DRIVERS },
+                  layers: [],
+                  origin: 'own',
+                },
+              ],
+            }))
+            setName('')
+            setLogic('')
+            setAssumptions('')
+            setScenario(id)
+          }}
+        >
+          <h2 className="font-semibold">Add a pathway</h2>
+          <label className="field">
+            <span>Name</span>
+            <input value={name} onChange={(event) => setName(event.target.value)} />
+          </label>
+          <label className="field">
+            <span>Logic</span>
+            <textarea value={logic} onChange={(event) => setLogic(event.target.value)} placeholder="The story, not a prediction." />
+          </label>
+          <label className="field">
+            <span>Assumptions, one line each</span>
+            <textarea value={assumptions} onChange={(event) => setAssumptions(event.target.value)} />
+          </label>
+          <button type="submit" className="btn w-fit">
+            Add pathway
+          </button>
+        </form>
+      ) : null}
+      {!scenario ? <p className="card mt-4">No pathways yet. Add one, or accept a suggestion. The stress-test waits until a story is in the room.</p> : null}
+      {scenario ? (
+      <>
       <div className="mt-6 flex gap-2 overflow-x-auto lg:hidden" role="tablist" aria-label="Scenarios">
-        {SCENARIOS.map((item) => (
+        {scenarios.map((item) => (
           <button key={item.id} type="button" role="tab" aria-selected={item.id === scenario.id} className="btn-quiet whitespace-nowrap" onClick={() => setScenario(item.id)}>
             {item.name}
           </button>
         ))}
       </div>
       <div className="mt-4 grid gap-3 xl:grid-cols-4">
-        {SCENARIOS.map((item) => {
+        {scenarios.map((item) => {
           const selected = item.id === scenario.id
           return (
             <article key={item.id} className={`card flex h-full flex-col ${selected ? 'border-azure bg-wash xl:bg-white' : ''}`}>
@@ -143,7 +202,9 @@ export function Explore() {
       <section className="card mt-4 border-t-4 border-t-navy">
         <h2 className="serif text-2xl">Where a probability is warranted</h2>
         <p className="mt-3 leading-relaxed">
-          The demographic structure is stable. People who will turn 15 before 2035 are already born. It is very likely — a directional probability, not a computed percentage — that a large cohort will be seeking first work through the early 2030s. Confirm the count in the UN World Population Prospects before a real project cites one.
+          {project.kind === 'example'
+            ? 'The demographic structure is stable. People who will turn 15 before 2035 are already born. It is very likely — a directional probability, not a computed percentage — that a large cohort will be seeking first work through the early 2030s. Confirm the count in the UN World Population Prospects before a real project cites one.'
+            : 'A probability belongs only where the causal structure is stable. These pathways are stories to stress. They are not forecasts, and the sliders are not a model of this country.'}
         </p>
         <p className="mt-3 leading-relaxed">The sliders do not move that probability. They illustrate pathways, absorption and the compact, where the structure is contested and a probability is withheld.</p>
         <p className="footnote mt-3">
@@ -156,6 +217,8 @@ export function Explore() {
           <LayerList layers={scenario.layers} stealth={state.stealth} />
         </div>
       </section>
+      </>
+      ) : null}
     </div>
   )
 }

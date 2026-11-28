@@ -1,6 +1,8 @@
-import { scenarioById } from '../data/scenarios'
-import type { Drivers, WorkState } from '../types'
+import { NEUTRAL_DRIVERS } from '../lib/projects'
+import type { Drivers, ForesightProject } from '../types'
 
-export function activeDrivers(state: WorkState): Drivers {
-  return state.drivers ?? scenarioById(state.scenarioId).drivers
+export function activeDrivers(project: ForesightProject): Drivers {
+  if (project.drivers) return project.drivers
+  const scenario = project.scenarios.find((item) => item.id === project.scenarioId) ?? project.scenarios[0]
+  return scenario?.drivers ?? { ...NEUTRAL_DRIVERS }
 }

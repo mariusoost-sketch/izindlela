@@ -1,90 +1,87 @@
 import { EXAMPLE_CLAIMS } from '../data/claims'
-import { MAP_EDGES, MAP_NODES } from '../data/system'
-import { EXAMPLE_SIGNALS } from '../data/signals'
-import type { PublicDocument, UserClaim, WorkState } from '../types'
+import { activeProject, coerceProject, EXAMPLE_ID } from './projects'
+import { stripSecrets } from './strip'
+import type { ForesightProject, PublicDocument, UserClaim, WorkState } from '../types'
 
-export type ExportBundle = {
+export type ProjectExport = {
+  format: 'izindlela-project'
+  version: 2
   exportedAt: string
-  example: true
   note: string
-  projectId: string
-  work: PublicDocument
+  project: ForesightProject
 }
 
-const SECRET_KEYS = new Set(['key', 'apiKey', 'api_key', 'token', 'password', 'secret'])
+export type ImportResult = { kind: 'legacy'; document: PublicDocument } | { kind: 'project'; project: ForesightProject }
 
-export function toPublicDocument(state: WorkState): PublicDocument {
+export function toPublicDocument(project: ForesightProject, state: Pick<WorkState, 'stealth' | 'region'>): PublicDocument {
   return {
     version: 1,
     stealth: state.stealth,
     region: state.region,
-    signals: state.signals,
-    workshop: state.workshop,
-    held: state.held,
-    learningLog: state.learningLog,
-    scenarioId: state.scenarioId,
-    drivers: state.drivers,
-    addedClaims: state.addedClaims,
-    locateAim: state.locateAim,
-    locateScope: state.locateScope,
-    lastSense: state.lastSense,
+    signals: project.signalNotes,
+    workshop: project.workshop,
+    held: project.held,
+    learningLog: project.learningLog,
+    scenarioId: project.scenarioId,
+    drivers: project.drivers,
+    addedClaims: project.claims,
+    locateAim: project.kind === 'example' ? project.gridAim : project.aim,
+    locateScope: project.kind === 'example' ? project.gridScope : project.scope,
+    lastSense: null,
   }
 }
 
-export function buildExport(state: WorkState, exportedAt = new Date().toISOString()): ExportBundle {
-  return {
+export function buildExport(state: WorkState, exportedAt = new Date().toISOString()): ProjectExport {
+  const project = activeProject(state)
+  return stripSecrets({
+    format: 'izindlela-project',
+    version: 2,
     exportedAt,
-    example: true,
-    note: 'Izindlela pilot export. Example project South Africa 2040. Model keys are never included.',
-    projectId: 'sa-2040',
-    work: toPublicDocument(state),
-  }
+    note: 'Izindlela project file. Share it with a tester. Model keys are never included. AI-drafted lines are evidence, not forecasts.',
+    project,
+  })
 }
 
 export function containsSecret(value: unknown): boolean {
   return JSON.stringify(value).includes('sk-test-secret')
 }
 
-export function stripSecrets<T>(value: T): T {
-  return walk(value) as T
-}
-
-function walk(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map((item) => walk(item))
-  if (!value || typeof value !== 'object') return value
-  const out: Record<string, unknown> = {}
-  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-    if (SECRET_KEYS.has(key)) continue
-    out[key] = walk(item)
-  }
-  return out
-}
-
-export function parseImport(raw: unknown): PublicDocument {
+export function parseImport(raw: unknown): ImportResult {
   if (!raw || typeof raw !== 'object') throw new Error('That file is not an Izindlela export.')
   const record = raw as Record<string, unknown>
+  if (record.format === 'izindlela-project' || (record.version === 2 && record.project)) {
+    if (record.version !== 2) throw new Error('This file is from a different version of the pilot.')
+    const project = coerceProject(record.project, 'own')
+    if (!project) throw new Error('The project file has no question.')
+    if (project.id === EXAMPLE_ID) project.id = crypto.randomUUID()
+    project.kind = 'own'
+    return { kind: 'project', project }
+  }
   const candidate = record.work && typeof record.work === 'object' ? record.work : record
   const doc = stripSecrets(candidate) as Partial<PublicDocument>
   if (doc.version !== 1) throw new Error('This file is from a different version of the pilot.')
   if (!doc.signals || typeof doc.signals !== 'object') throw new Error('The export has no signal record.')
   return {
-    version: 1,
-    stealth: Boolean(doc.stealth),
-    region: typeof doc.region === 'string' ? doc.region : 'eu-frankfurt',
-    signals: doc.signals,
-    workshop: {
-      mustBeTrue: doc.workshop?.mustBeTrue ?? '',
-      dayInLife: doc.workshop?.dayInLife ?? '',
-      underneath: doc.workshop?.underneath ?? '',
+    kind: 'legacy',
+    document: {
+      version: 1,
+      stealth: Boolean(doc.stealth),
+      region: typeof doc.region === 'string' ? doc.region : 'eu-frankfurt',
+      signals: doc.signals,
+      workshop: {
+        mustBeTrue: doc.workshop?.mustBeTrue ?? '',
+        dayInLife: doc.workshop?.dayInLife ?? '',
+        underneath: doc.workshop?.underneath ?? '',
+      },
+      held: doc.held ?? {},
+      learningLog: doc.learningLog ?? '',
+      scenarioId: doc.scenarioId ?? 'mended',
+      drivers: doc.drivers ?? null,
+      addedClaims: Array.isArray(doc.addedClaims) ? (doc.addedClaims as UserClaim[]) : [],
+      locateAim: doc.locateAim ?? null,
+      locateScope: doc.locateScope ?? null,
+      lastSense: doc.lastSense ?? null,
     },
-    held: doc.held ?? {},
-    learningLog: doc.learningLog ?? '',
-    scenarioId: doc.scenarioId ?? 'mended',
-    drivers: doc.drivers ?? null,
-    addedClaims: Array.isArray(doc.addedClaims) ? (doc.addedClaims as UserClaim[]) : [],
-    locateAim: doc.locateAim ?? null,
-    locateScope: doc.locateScope ?? null,
-    lastSense: doc.lastSense ?? null,
   }
 }
 
@@ -96,10 +93,10 @@ function csv(rows: string[][]): string {
   return rows.map((row) => row.map(csvCell).join(',')).join('\n')
 }
 
-export function signalsCsv(state: WorkState): string {
-  const rows = [['id', 'title', 'date', 'steep', 'cla', 'shock', 'starred', 'dismissed', 'comments', 'source', 'summary']]
-  for (const signal of EXAMPLE_SIGNALS) {
-    const interaction = state.signals[signal.id]
+export function signalsCsv(project: ForesightProject): string {
+  const rows = [['id', 'title', 'date', 'steep', 'cla', 'shock', 'starred', 'dismissed', 'comments', 'source', 'summary', 'origin']]
+  for (const signal of project.signals) {
+    const interaction = project.signalNotes[signal.id]
     const comments = interaction?.comments.map((comment) => `${comment.author}: ${comment.text}`).join(' | ') ?? ''
     rows.push([
       signal.id,
@@ -113,14 +110,16 @@ export function signalsCsv(state: WorkState): string {
       comments,
       signal.source,
       signal.summary,
+      signal.origin,
     ])
   }
   return csv(rows)
 }
 
-export function claimsCsv(state: WorkState): string {
+export function claimsCsv(project: ForesightProject): string {
   const rows = [['id', 'statement', 'called', 'horizon', 'structure', 'confidence', 'outcome', 'author', 'example', 'note']]
-  for (const claim of [...EXAMPLE_CLAIMS, ...state.addedClaims]) {
+  const claims = project.kind === 'example' ? [...EXAMPLE_CLAIMS, ...project.claims] : project.claims
+  for (const claim of claims) {
     rows.push([
       claim.id,
       claim.statement,
@@ -137,12 +136,12 @@ export function claimsCsv(state: WorkState): string {
   return csv(rows)
 }
 
-export function mapCsv(): string {
+export function mapCsv(project: ForesightProject): string {
   const rows = [['kind', 'id', 'from', 'to', 'label', 'polarity', 'lag', 'contested', 'stability', 'note']]
-  for (const node of MAP_NODES) {
+  for (const node of project.nodes) {
     rows.push(['node', node.id, '', '', node.label, '', '', '', node.stability, node.summary])
   }
-  for (const edge of MAP_EDGES) {
+  for (const edge of project.edges) {
     rows.push(['edge', edge.id, edge.source, edge.target, '', edge.polarity, edge.lag, edge.contested ? 'yes' : 'no', '', edge.note])
   }
   return csv(rows)
@@ -156,4 +155,13 @@ export function download(filename: string, content: string, type: string): void 
   link.download = filename
   link.click()
   URL.revokeObjectURL(url)
+}
+
+export function exportName(project: ForesightProject): string {
+  const slug = project.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48)
+  return `izindlela-${slug || 'project'}.json`
 }

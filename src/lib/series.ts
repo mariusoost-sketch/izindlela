@@ -24,29 +24,41 @@ export function latestPoint(series: { points: WdiPoint[] }): WdiPoint {
   return series.points[series.points.length - 1]
 }
 
-export async function loadSeries(): Promise<LoadedSeries[]> {
+export function wdiUrl(country: string, code: string): string {
+  const iso = country.trim().toUpperCase()
+  return `https://api.worldbank.org/v2/country/${encodeURIComponent(iso)}/indicator/${encodeURIComponent(code)}?format=json&per_page=40&date=2005:2025`
+}
+
+export type SeriesResult = { series: LoadedSeries[]; missed: number; country: string }
+
+export async function loadSeries(country: string): Promise<SeriesResult> {
+  const iso = country.trim().toUpperCase()
+  if (!iso) return { series: [], missed: 0, country: '' }
   const loaded = await Promise.all(
     WDI_CACHE.map(async (entry) => {
       try {
-        const url = `https://api.worldbank.org/v2/country/ZAF/indicator/${entry.code}?format=json&per_page=40&date=2005:2025`
-        const response = await fetch(url, { signal: AbortSignal.timeout(12000) })
+        const response = await fetch(wdiUrl(iso, entry.code), { signal: AbortSignal.timeout(12000) })
         if (!response.ok) throw new Error(String(response.status))
         const parsed = parseWdiPayload(await response.json())
         if (!parsed) throw new Error('empty')
         return {
           ...entry,
           name: parsed.name || entry.name,
+          note: iso === 'ZAF' ? entry.note : 'World Bank, World Development Indicators. A public series for this country. It is evidence of the recent past, not a forecast.',
           points: parsed.points,
           origin: 'live' as const,
+          missed: false,
         }
       } catch {
-        return { ...entry, origin: 'cache' as const }
+        if (iso !== 'ZAF') return { ...entry, origin: 'cache' as const, missed: true }
+        return { ...entry, origin: 'cache' as const, missed: false }
       }
     }),
   )
-  return loaded
+  const series = loaded.filter((item) => !item.missed).map(({ missed: _missed, ...item }) => item)
+  return { series, missed: loaded.filter((item) => item.missed).length, country: iso }
 }
 
-export function seriesHref(code: string): string {
-  return `https://data.worldbank.org/indicator/${code}?locations=ZA`
+export function seriesHref(code: string, country = 'ZAF'): string {
+  return `https://data.worldbank.org/indicator/${encodeURIComponent(code)}?locations=${encodeURIComponent(country)}`
 }

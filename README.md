@@ -6,19 +6,21 @@ A strategic foresight portal for the Event Horizon method.
 
 Izindlela is a pilot for trusted colleagues, collaborators and clients. It walks eight stages: Locate, Frame, Scan, Map & interpret, Explore, Envision, Design, Adapt & learn. Causal Layered Analysis (litany, systemic causes, worldview, myth and metaphor) runs through every stage. Agents sense. People judge. A probability is shown only where the causal structure is stable.
 
-The pilot opens on one example project, **South Africa 2040: inclusive growth pathways**. Seeded material is marked as example data. It is not a client finding and it is not a forecast. The World Bank series on the Scan page is a real public pull, with a cached copy from 28 November 2026 when the network is unavailable.
+The pilot opens on one example project, **South Africa 2040: inclusive growth pathways**. Seeded material is marked as example data. It is not a client finding and it is not a forecast. The example stays in the project switcher as a template. Reset restores it. The World Bank series on the Scan page is a real public pull for the project’s country, with a cached South African copy from 28 November 2026 when that country’s live pull fails. Other countries are not shown the South African cache.
+
+You can start your own project from the landing page or from inside the pilot. The form asks for a foresight question, the Locate scope and aim, and an optional title, context, and country. The new project is blank and walks all eight stages with empty inputs: signals (STEEP and CLA), map nodes and links, scenarios and assumptions, workshop notes, design options, indicators, and claims. Several projects can sit in this browser. Switch between them, or delete one you started. The screens read the active project.
 
 ## Live demo
 
 Public demo, static, no key and no backend:
 
-https://mariusoost-sketch.github.io/izindlela/
+https://cuspforesight.com/izindlela/
 
 Source: https://github.com/mariusoost-sketch/izindlela
 
-The address answers after the Pages workflow on `main` has published. Until that first deploy, the URL is the one this repository is built for.
+The user site `mariusoost-sketch.github.io` uses the custom domain `cuspforesight.com`, so the project is served at `https://cuspforesight.com/izindlela/`. Hash routes mean a screen is `https://cuspforesight.com/izindlela/#/project`.
 
-The Pages build sets `VITE_BASE=/izindlela/` and uses hash routes, so a screen is `/izindlela/#/project`. The World Bank request runs in the browser. If it cannot, the cached series from 28 November 2026 is shown. `.github/workflows/pages.yml` publishes `dist` on every push to `main`. In the repository settings, Pages source must be **GitHub Actions**.
+The Pages build sets `VITE_BASE=/izindlela/`. The World Bank request runs in the browser for the country on the active project. For South Africa, if it cannot, the cached series from 28 November 2026 is shown. `.github/workflows/pages.yml` publishes `dist` on every push to `main`. In the repository settings, Pages source must be **GitHub Actions**.
 
 ## Daily sensing
 
@@ -37,7 +39,7 @@ To add the secret:
 
 If the secret is missing, the job says so in `public/findings/latest.json` and still updates the public series. The default model is `gemini-2.5-flash`. A maintainer can change `GEMINI_MODEL` in the workflow. Do not put the key in a file, a commit, or a `VITE_` variable.
 
-In Settings, **Run a sensing check in this browser** loads SmolLM2 360M with WebLLM, only after the click, and only in a browser with WebGPU. That path uses no key.
+In Settings, **Run a sensing check in this browser** loads SmolLM2 360M with WebLLM, only after the click, and only in a browser with WebGPU. That path uses no key. Each stage also has **Suggest**. On GitHub Pages it calls Gemini (the default) or OpenRouter directly from the browser, using the key stored in this browser. Other providers still go through the server proxy used by Docker and `npm start`. A missing key, a rejected key, or an empty quota is said in plain language, and nothing is written into the project until you accept a suggestion. Suggestions are labelled AI-drafted evidence, not forecasts. WebLLM is the no-key fallback. The key is never logged or exported.
 
 ## What the series can support
 
@@ -66,12 +68,12 @@ npm start
 
 Demo mode is the default.
 
-- Work is stored in this browser (`localStorage`). Stars, comments, workshop notes, judgements and claims you add survive a refresh.
+- Work is stored in this browser (`localStorage`). Projects, stars, comments, workshop notes, judgements and claims you add survive a refresh.
 - No database connection is opened.
 - No model key is shipped. The agent panel shows example records, labelled as such.
-- Settings → **Run a sensing check** stays quiet until you paste your own key. If this process has no proxy, the check explains that and leaves the example evidence in place.
+- Settings → **Run a sensing check** uses your key. Gemini and OpenRouter are called from the browser, so the check works on GitHub Pages. Other providers need the proxy. With no key, Suggest explains that and sends nothing.
 
-Reset the example work from Settings. That keeps your name and your key, and restores the seeded interactions.
+Reset the example from the header or from Settings. That keeps your name, your key, and any project you started, and restores the seeded template.
 
 ## Docker
 
@@ -100,14 +102,15 @@ The screens talk to four adapters in `src/lib/adapters`. Swapping a host means r
 | --- | --- | --- |
 | Auth | Name stored in the browser | Supabase magic link when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set at build time |
 | Storage | `localStorage` | Same-origin Postgres (`DATABASE_URL` on the Node server) or Supabase PostgREST |
-| Model | No call | Your key, via `POST /api/complete` or a Cloudflare Worker |
+| Model | No call until you ask | Your key. Gemini and OpenRouter are called directly from the browser. Other providers use `POST /api/complete` or a Cloudflare Worker |
 | Jobs | Named, not scheduled | The same ids can be attached to Cloudflare cron or `pg_cron` later |
 
 The Postgres schema is plain SQL in `db/migrations/001_core.sql`. It uses no Supabase-only types. Row level security for Supabase is a separate file, `db/supabase/002_rls.sql`, and will not run on ordinary Postgres. A sovereign host should add its own roles and grants before the database is reachable.
 
-Exports from Settings:
+Exports from Locate and from Settings:
 
-- JSON of the working state. Model keys are omitted, including on import.
+- JSON of the active project, version 2 (`format: izindlela-project`). Model keys are omitted, including on import. Send the file to another browser and import it there.
+- A version 1 export still loads onto the example template.
 - CSV for signals, the claims ledger, and the systems map.
 
 The database enforces the epistemic rule on claims: a confidence value is rejected unless `structure` is `stable`.

@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Field } from '../components/Bits'
-import { PROJECT } from '../data/project'
 import { liveSession, sendMagicLink, signOutLive } from '../lib/adapters/auth'
 import { listJobs } from '../lib/adapters/jobs'
-import { runSensing, sensingPrompt } from '../lib/adapters/llm'
+import { sensingPrompt } from '../lib/adapters/llm'
+import { completeInBrowser } from '../lib/suggest'
 import { runBrowserModel } from '../lib/webllm'
 import { pullDocument, pushDocument, readHealth, type Health } from '../lib/adapters/store'
 import { supabaseConfigured } from '../lib/adapters/supabase'
-import { buildExport, claimsCsv, download, mapCsv, signalsCsv, toPublicDocument } from '../lib/export'
+import { buildExport, claimsCsv, download, exportName, mapCsv, signalsCsv, toPublicDocument } from '../lib/export'
 import { usePageTitle } from '../lib/title'
 import { useApp } from '../state/app-context'
 import { DEFAULT_MODELS, REGIONS } from '../state/initial'
@@ -23,7 +23,7 @@ const PROVIDERS: { id: ProviderId; label: string }[] = [
 
 export function Settings() {
   const app = useApp()
-  const { state } = app
+  const { state, project } = app
   const [showKey, setShowKey] = useState(false)
   const [senseError, setSenseError] = useState('')
   const [sensing, setSensing] = useState(false)
@@ -55,12 +55,12 @@ export function Settings() {
   async function onSense() {
     setSensing(true)
     setSenseError('')
-    const result = await runSensing({
+    const result = await completeInBrowser({
       provider: state.llm.provider,
       model: state.llm.model,
       apiKey: state.llm.key,
       baseUrl: state.llm.baseUrl,
-      prompt: sensingPrompt(PROJECT.question),
+      prompt: sensingPrompt(project.question),
     })
     setSensing(false)
     if (!result.ok) {
@@ -78,7 +78,7 @@ export function Settings() {
 
   async function onPush() {
     if (!health) return
-    const result = await pushDocument(health.storage, state.session?.userId || 'demo', toPublicDocument(state))
+    const result = await pushDocument(health.storage, state.session?.userId || 'demo', toPublicDocument(project, state))
     setStoreMessage(result.ok ? 'A copy was saved. The model key was not included.' : result.reason)
   }
 
@@ -104,7 +104,7 @@ export function Settings() {
       <section className="card mt-8">
         <h2 className="serif text-2xl">Model key</h2>
         <p className="mt-2 leading-relaxed">
-          Bring your own key. It stays in this browser until you forget it or press a sensing check. A sensing check sends it to the provider you choose, through this app’s proxy, which does not store it. The pilot ships no key.
+          Bring your own key. It stays in this browser. Gemini is the default, and on GitHub Pages the browser calls Gemini and OpenRouter directly. The key is not written into an export, a log, or a commit. Other providers still use the server proxy, which Docker and a self-hosted Node process provide. This pilot ships no key.
         </p>
         <div className="mt-4 grid gap-4">
           <Field label="Provider">
@@ -142,7 +142,12 @@ export function Settings() {
             </button>
           </div>
           {senseError ? <p role="alert">{senseError}</p> : null}
-          {!state.llm.key ? <p className="footnote">No key in this browser. The example agent records stay available.</p> : null}
+          {!state.llm.key ? <p className="footnote">No key in this browser. Suggest on each stage will say so and send nothing. The local model below is the fallback.</p> : null}
+          {state.llm.provider === 'gemini' || state.llm.provider === 'openrouter' ? (
+            <p className="footnote">This provider is called from the browser. A bad key or an empty quota is reported on the stage, and the key stays here.</p>
+          ) : (
+            <p className="footnote">This provider needs the proxy at /api/complete. GitHub Pages does not run it.</p>
+          )}
         </div>
       </section>
 
@@ -159,7 +164,7 @@ export function Settings() {
             setLocalBusy(true)
             setLocalError('')
             setLocalProgress('')
-            void runBrowserModel(sensingPrompt(PROJECT.question), setLocalProgress).then((result) => {
+            void runBrowserModel(sensingPrompt(project.question), setLocalProgress).then((result) => {
               setLocalBusy(false)
               if (!result.ok) setLocalError(result.error)
               else app.setLastSense(result.text, result.provider)
@@ -209,16 +214,16 @@ export function Settings() {
       <section className="card mt-4">
         <h2 className="serif text-2xl">Take the work with you</h2>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="btn" onClick={() => download('izindlela-sa-2040.json', JSON.stringify(buildExport(state), null, 2), 'application/json')}>
+          <button type="button" className="btn" onClick={() => download(exportName(project), JSON.stringify(buildExport(state), null, 2), 'application/json')}>
             Export JSON
           </button>
-          <button type="button" className="btn-quiet" onClick={() => download('izindlela-signals.csv', signalsCsv(state), 'text/csv')}>
+          <button type="button" className="btn-quiet" onClick={() => download('izindlela-signals.csv', signalsCsv(project), 'text/csv')}>
             Signals CSV
           </button>
-          <button type="button" className="btn-quiet" onClick={() => download('izindlela-claims.csv', claimsCsv(state), 'text/csv')}>
+          <button type="button" className="btn-quiet" onClick={() => download('izindlela-claims.csv', claimsCsv(project), 'text/csv')}>
             Claims CSV
           </button>
-          <button type="button" className="btn-quiet" onClick={() => download('izindlela-map.csv', mapCsv(), 'text/csv')}>
+          <button type="button" className="btn-quiet" onClick={() => download('izindlela-map.csv', mapCsv(project), 'text/csv')}>
             Map CSV
           </button>
         </div>
@@ -232,7 +237,7 @@ export function Settings() {
               try {
                 const raw = JSON.parse(await file.text()) as unknown
                 const error = app.importWork(raw)
-                setImportMessage(error ?? 'Imported. The example project in this browser now carries that work.')
+                setImportMessage(error ?? 'Imported. The file is now a project in this browser. Any key inside it was ignored, and your current key stayed.')
               } catch {
                 setImportMessage('That file is not JSON.')
               }
@@ -313,7 +318,7 @@ export function Settings() {
 
       <section className="card mt-4">
         <h2 className="serif text-2xl">Reset this browser</h2>
-        <p className="mt-2">Returns stars, comments, workshop notes, judgements and added claims to the example seed. Your name and your key stay.</p>
+        <p className="mt-2">Restores the South Africa 2040 template. Projects you started stay in the switcher. Your name and your key stay.</p>
         {confirmReset ? (
           <div className="mt-3 flex flex-wrap gap-2">
             <button

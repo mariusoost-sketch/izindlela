@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Mark } from '../components/Mark'
+import { NewProjectForm } from '../components/NewProjectForm'
 import { CHARTER } from '../data/project'
 import { STAGES } from '../data/stages'
 import { usePageTitle } from '../lib/title'
@@ -80,6 +81,9 @@ export function Landing() {
               </li>
             ))}
           </ul>
+          <div className="mt-4">
+            <NewProjectForm includeName />
+          </div>
           <p className="mt-4">
             <Link to="/claims" className="text-link">
               Read the public claims ledger
