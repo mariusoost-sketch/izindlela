@@ -196,6 +196,21 @@ describe('suggestions', () => {
     expect(parseStageDraft('adapt', '{"items":[{"kind":"signpost","heading":"Youth absorption","detail":"Rates do not move."}]}')[0].apply).toBe('indicator')
   })
 
+  it('accepts a bare array and named lists, and strips the AI label from headings', () => {
+    const design = parseStageDraft('design', '[{"heading":"AI-drafted evidence: A pathway compact","detail":"Join schools and employers into one route.","kind":"option"}]')
+    expect(design).toHaveLength(1)
+    expect(design[0].apply).toBe('option')
+    expect(design[0].heading).toBe('A pathway compact')
+    const named = parseStageDraft('explore', '{"scenarios":[{"kind":"story","heading":"AI-drafted evidence","detail":"The bargain holds for a decade."}]}')
+    expect(named[0].apply).toBe('scenario')
+    expect(named[0].heading).toBe('The bargain holds for a decade')
+    const day = parseStageDraft('envision', '{"items":[{"kind":"dayInLife","heading":"AI-drafted evidence","detail":"The lights are ordinary."}]}')
+    expect(day[0].extra.field).toBe('dayInLife')
+    expect(day[0].heading).toBe('A day in the life')
+    expect(parseStageDraft('adapt', '{"indicators":[{"kind":"signpost","detail":"Youth absorption does not move."}]}')[0].heading).toBe('Youth absorption does not move')
+    expect(parseStageDraft('scan', '{"data":[{"kind":"evidence","heading":"Platform work","detail":"The count is uncertain."}]}')[0].apply).toBe('signal')
+  })
+
   it('maps frame and map synonyms, and does not show raw JSON as the fallback', () => {
     expect(parseStageDraft('frame', '{"items":[{"kind":"in-scope","detail":"Work in the region."}]}')[0].apply).toBe('boundary-in')
     expect(parseStageDraft('map', '{"items":[{"kind":"force","heading":"Wages","detail":"Pay sets the doorway."}]}')[0].apply).toBe('node')

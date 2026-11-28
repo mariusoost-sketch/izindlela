@@ -20,7 +20,7 @@ export function stagePrompt(stage: StageId, project: ForesightProject): string {
     'You are a sensing assistant in the Izindlela foresight portal.',
     'Return evidence a person could check. Do not recommend a strategy. This is not a forecast. Do not assign a probability.',
     'If you are unsure of a figure, say so. Do not invent a statistic.',
-    'Label the material as AI-drafted evidence.',
+    'Do not write the words “AI-drafted evidence”. The page adds that label. Put a real heading in heading.',
     '',
     `Stage: ${stage}`,
     `Question: ${project.question}`,
@@ -107,17 +107,25 @@ const SYNONYM: Record<string, DraftApply> = {
   indicator: 'indicator',
 }
 
+const LIST_KEYS = ['items', 'options', 'scenarios', 'indicators', 'signals', 'nodes', 'edges', 'data', 'notes', 'workshops', 'drafts', 'results']
+
+const FIELD_HEADING: Record<string, string> = {
+  mustBeTrue: 'Must be true',
+  dayInLife: 'A day in the life',
+  underneath: 'Underneath',
+}
+
 export function parseStageDraft(stage: StageId, text: string): DraftItem[] {
-  const parsed = readJson(text)
-  const items = Array.isArray(parsed?.items) ? parsed.items : []
+  const items = itemList(readJson(text))
   const drafts: DraftItem[] = []
   for (const item of items) {
-    if (!item || typeof item !== 'object') continue
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue
     const row = item as Record<string, unknown>
     const resolved = resolveItem(stage, row)
-    const heading = textOf(row.heading) || textOf(row.title)
-    const detail = textOf(row.detail) || textOf(row.summary) || textOf(row.text)
-    const note = textOf(row.note) || (resolved.apply === 'signal' ? textOf(row.source) : '')
+    const detail = stripDraftLabel(textOf(row.detail) || textOf(row.summary) || textOf(row.text))
+    let heading = stripDraftLabel(textOf(row.heading) || textOf(row.title))
+    if (!heading) heading = resolved.apply === 'workshop' && FIELD_HEADING[resolved.field] ? FIELD_HEADING[resolved.field] : shortHeading(detail)
+    const note = stripDraftLabel(textOf(row.note) || (resolved.apply === 'signal' ? textOf(row.source) : ''))
     if (!heading && !detail && !note) continue
     drafts.push({
       id: `draft-${drafts.length + 1}`,
@@ -225,15 +233,46 @@ function textOf(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function readJson(text: string): { items?: unknown[] } | null {
-  const fenced = text.replace(/```(?:json)?/gi, '').trim()
-  const start = fenced.indexOf('{')
-  const end = fenced.lastIndexOf('}')
-  if (start < 0 || end <= start) return null
+function stripDraftLabel(value: string): string {
+  return value.replace(/^ai-drafted evidence\s*:?\s*/i, '').trim()
+}
+
+function shortHeading(detail: string): string {
+  const sentence = detail.split(/(?<=[.!?])\s/)[0]?.replace(/[.!?]+$/, '').trim() || ''
+  if (!sentence) return ''
+  return sentence.length <= 72 ? sentence : `${sentence.slice(0, 69).trim()}…`
+}
+
+function itemList(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value
+  if (!value || typeof value !== 'object') return []
+  const record = value as Record<string, unknown>
+  for (const key of LIST_KEYS) {
+    if (Array.isArray(record[key])) return record[key] as unknown[]
+  }
+  for (const item of Object.values(record)) {
+    if (Array.isArray(item)) return item
+  }
+  return []
+}
+
+function readJson(text: string): unknown {
+  const stripped = text.replace(/```(?:json)?/gi, '').trim()
   try {
-    return JSON.parse(fenced.slice(start, end + 1)) as { items?: unknown[] }
+    return JSON.parse(stripped) as unknown
   } catch {
-    return null
+    const objectAt = stripped.indexOf('{')
+    const arrayAt = stripped.indexOf('[')
+    const arrayFirst = arrayAt >= 0 && (objectAt < 0 || arrayAt < objectAt)
+    const start = arrayFirst ? arrayAt : objectAt
+    if (start < 0) return null
+    const end = stripped.lastIndexOf(arrayFirst ? ']' : '}')
+    if (end <= start) return null
+    try {
+      return JSON.parse(stripped.slice(start, end + 1)) as unknown
+    } catch {
+      return null
+    }
   }
 }
 
