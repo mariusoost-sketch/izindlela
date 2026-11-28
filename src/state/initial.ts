@@ -7,7 +7,7 @@ const LEGACY_KEY = 'izindlela.v1'
 export const DEFAULT_MODELS = {
   openai: 'gpt-4o-mini',
   anthropic: 'claude-3-5-haiku-latest',
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-flash-latest',
   openrouter: 'openai/gpt-4o-mini',
   compatible: '',
 } as const

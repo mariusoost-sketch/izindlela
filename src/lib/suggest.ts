@@ -1,4 +1,5 @@
 import { proxyUrl } from './adapters/llm'
+import { completeGemini, geminiChain } from './gemini-models'
 import { placementGuide } from './placement'
 import { countryName, type DraftApply, type DraftItem } from './projects'
 import type { ForesightProject, ProviderId, StageId } from '../types'
@@ -193,25 +194,12 @@ export async function completeInBrowser(input: {
 }
 
 async function callGemini(model: string, apiKey: string, prompt: string): Promise<CompleteResult> {
-  const chosen = model.trim() || 'gemini-2.5-flash'
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosen)}:generateContent`,
-    {
-      method: 'POST',
-      signal: AbortSignal.timeout(25000),
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-    },
-  )
-  const json = (await response.json().catch(() => ({}))) as { error?: { message?: string; status?: string }; candidates?: { content?: { parts?: { text?: string }[] } }[] }
-  if (!response.ok) {
-    const message = scrubKey(json.error?.message || json.error?.status || '', apiKey)
-    const reason = classifyProviderFailure(response.status, `${message} ${json.error?.status || ''}`)
-    return { ok: false, error: failureCopy(reason, message), reason }
+  const result = await completeGemini({ apiKey, models: geminiChain(model), prompt })
+  if (!result.ok) {
+    const reason = result.status === 401 || result.status === 403 ? 'bad-key' : 'other'
+    return { ok: false, error: failureCopy(reason, scrubKey(result.detail, apiKey)), reason }
   }
-  const text = (json.candidates?.[0]?.content?.parts || []).map((part) => part.text || '').join('\n').trim()
-  if (!text) return { ok: false, error: failureCopy('empty'), reason: 'empty' }
-  return { ok: true, text, provider: 'gemini' }
+  return { ok: true, text: result.text, provider: `gemini · ${result.model}` }
 }
 
 async function callOpenRouter(model: string, apiKey: string, prompt: string): Promise<CompleteResult> {

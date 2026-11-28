@@ -25,10 +25,10 @@ jobs:
         run: npm ci
 
       - name: Refresh public evidence
-        run: node scripts/refresh-public-data.mjs
+        run: node --experimental-strip-types scripts/refresh-public-data.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-2.5-flash
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
 
       - name: Commit dated evidence
         run: |

@@ -62,7 +62,7 @@ async function callProvider({ provider, apiKey, model, prompt, baseUrl }) {
     return (json.content || []).map((part) => part.text || '').join('\n')
   }
   if (provider === 'gemini') {
-    const chosen = model || 'gemini-2.0-flash'
+    const chosen = model || 'gemini-flash-latest'
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosen)}:generateContent`,
       {

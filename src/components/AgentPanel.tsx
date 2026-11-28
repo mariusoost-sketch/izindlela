@@ -26,7 +26,7 @@ export function AgentPanel() {
           <p className="mt-2 whitespace-pre-wrap leading-relaxed">{findings.text}</p>
           <p className="footnote mt-2">
             Model step: {findings.llm.status}
-            {findings.llm.model ? ` · ${findings.llm.model}` : ''}
+            {findings.llm.model ? ` · Model: ${findings.llm.model}` : ''}
             {findings.llm.detail ? ` · ${findings.llm.detail}` : ''}
           </p>
         </article>

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { completeRequest } from '../server/complete.mjs'
+import { completeGemini, geminiChain } from '../src/lib/gemini-models.ts'
 import { buildFindings } from './findings.mjs'
 import { parseRss } from './rss.mjs'
 import { METHOD, MIN_N, WEAK_R, bestLag } from './stats.mjs'
@@ -344,7 +344,7 @@ function estimateEdges(series, pairs) {
 
 async function sense(retrievedAt, counts) {
   const key = process.env.GEMINI_API_KEY?.trim()
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash'
+  const models = geminiChain(process.env.GEMINI_MODEL)
   if (!key) {
     const text = [
       `Public series were refreshed at ${retrievedAt}.`,
@@ -368,19 +368,19 @@ async function sense(retrievedAt, counts) {
     'Name up to five pieces of evidence a South African inclusive-growth scan should not ignore. For each: a source a person could open, a STEEP tag, a CLA layer, and one sentence of uncertainty.',
     'Close by labelling the reply as evidence.',
   ].join('\n')
-  const result = await completeRequest({ provider: 'gemini', apiKey: key, model, prompt, baseUrl: '' })
-  if (result.status !== 200) {
+  const result = await completeGemini({ apiKey: key, models, prompt })
+  if (!result.ok) {
     return buildFindings({
       retrievedAt,
-      llm: { status: 'failed', provider: 'gemini', model, detail: result.body?.error || 'The model call failed.' },
+      llm: { status: 'failed', provider: 'gemini', model: result.model, detail: result.detail || 'The model call failed.' },
       text: `The public series were refreshed at ${retrievedAt}. The model step failed, and no key was written down. The counts stand as evidence of what was retrieved.`,
       counts,
     })
   }
   return buildFindings({
     retrievedAt,
-    llm: { status: 'ok', provider: 'gemini', model, detail: '' },
-    text: result.body.text,
+    llm: { status: 'ok', provider: 'gemini', model: result.model, detail: '' },
+    text: result.text,
     counts,
   })
 }

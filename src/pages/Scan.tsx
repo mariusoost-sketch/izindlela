@@ -277,6 +277,7 @@ export function Scan() {
             <p className="mt-2 whitespace-pre-wrap leading-relaxed">{published.bundle.findings.text}</p>
             <p className="footnote mt-2">
               Model step: {published.bundle.findings.llm.status}
+              {published.bundle.findings.llm.model ? ` · ${published.bundle.findings.llm.model}` : ''}
               {published.bundle.findings.llm.detail ? ` · ${published.bundle.findings.llm.detail}` : ''}
             </p>
           </div>

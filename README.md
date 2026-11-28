@@ -37,7 +37,7 @@ To add the secret:
 5. Value: a key from [Google AI Studio](https://aistudio.google.com/apikey), on the Gemini free tier.
 6. Save.
 
-If the secret is missing, the job says so in `public/findings/latest.json` and still updates the public series. The default model is `gemini-2.5-flash`. A maintainer can change `GEMINI_MODEL` in the workflow. Do not put the key in a file, a commit, or a `VITE_` variable.
+If the secret is missing, the job says so in `public/findings/latest.json` and still updates the public series. The default model is `gemini-flash-latest`. If that model is retired or busy, the job tries `gemini-3.8-flash`, then `gemini-3.5-flash`, then `gemini-3.1-flash-lite`. A 503 or 429 is retried with backoff. A 404 moves on at once. The model that answered is written on the findings. A repository variable `GEMINI_MODEL` overrides the first model. Do not put the key in a file, a commit, or a `VITE_` variable.
 
 In Settings, **Run a sensing check in this browser** loads SmolLM2 360M with WebLLM, only after the click, and only in a browser with WebGPU. That path uses no key. Each stage also has **Suggest**. On GitHub Pages it calls Gemini (the default) or OpenRouter directly from the browser, using the key stored in this browser. Other providers still go through the server proxy used by Docker and `npm start`. A missing key, a rejected key, or an empty quota is said in plain language, and nothing is written into the project until you accept a suggestion. Suggestions are labelled AI-drafted evidence, not forecasts. WebLLM is the no-key fallback. The key is never logged or exported.
 
