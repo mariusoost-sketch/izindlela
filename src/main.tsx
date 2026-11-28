@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { HashRouter } from 'react-router-dom'
 import { App } from './App'
 import { AppStateProvider } from './state/AppState'
 import '@fontsource/newsreader/latin-400.css'
@@ -17,9 +17,9 @@ if (!root) throw new Error('Missing root')
 createRoot(root).render(
   <StrictMode>
     <AppStateProvider>
-      <BrowserRouter>
+      <HashRouter>
         <App />
-      </BrowserRouter>
+      </HashRouter>
     </AppStateProvider>
   </StrictMode>,
 )

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { PublicFrame } from './components/PublicFrame'
 import { Shell } from './components/Shell'
 import { Adapt } from './pages/Adapt'
@@ -61,9 +61,9 @@ export function App() {
           <PublicFrame>
             <h1 className="serif text-4xl">This page is not in the pilot.</h1>
             <p className="mt-3">
-              <a className="text-link" href="/">
+              <Link className="text-link" to="/">
                 Return to the entrance
-              </a>
+              </Link>
             </p>
           </PublicFrame>
         }

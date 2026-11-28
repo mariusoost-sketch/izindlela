@@ -12,7 +12,8 @@ export function Claims({ canRecord }: { canRecord: boolean }) {
   const { state, addClaim } = useApp()
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
-  const url = `${window.location.origin}/claims`
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const url = `${window.location.origin}${base}/#/claims`
   usePageTitle('Claims ledger')
 
   const rows: LedgerClaim[] = [...state.addedClaims, ...EXAMPLE_CLAIMS]

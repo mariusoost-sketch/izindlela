@@ -8,6 +8,18 @@ Izindlela is a pilot for trusted colleagues, collaborators and clients. It walks
 
 The pilot opens on one example project, **South Africa 2040: inclusive growth pathways**. Seeded material is marked as example data. It is not a client finding and it is not a forecast. The World Bank series on the Scan page is a real public pull, with a cached copy from 28 November 2026 when the network is unavailable.
 
+## Live demo
+
+Public demo, static, no key and no backend:
+
+https://mariusoost-sketch.github.io/izindlela/
+
+Source: https://github.com/mariusoost-sketch/izindlela
+
+The address answers after the Pages workflow on `main` has published. Until that first deploy, the URL is the one this repository is built for.
+
+The Pages build sets `VITE_BASE=/izindlela/` and uses hash routes, so a screen is `/izindlela/#/project`. The World Bank request runs in the browser. If it cannot, the cached series from 28 November 2026 is shown. `.github/workflows/pages.yml` publishes `dist` on every push to `main`. In the repository settings, Pages source must be **GitHub Actions**.
+
 ## Run it locally
 
 Node 22 or newer.
@@ -120,7 +132,13 @@ Docker and `npm run dev` already expose `/api/complete` on the same origin, so a
 
 ### GitHub Pages
 
-`npm run build` also writes `dist/404.html`, which GitHub Pages uses as the single-page fallback. For a project site, build with `VITE_BASE=/your-repo-name/`. A user site at the domain root can keep the default base `/`.
+The public demo is the project site https://mariusoost-sketch.github.io/izindlela/, from the repository `mariusoost-sketch/izindlela`.
+
+1. Pages → Build and deployment → Source: **GitHub Actions**.
+2. Push to `main`. The workflow builds with `VITE_BASE=/izindlela/` and deploys `dist`.
+3. Open the site and choose **Enter with example data**. Routes look like `/izindlela/#/scan`.
+
+Hash routing is what the demo uses, so a missing file never has to be rewritten by a server. `npm run build` also copies `index.html` to `dist/404.html` for hosts that use that fallback. A user site at a domain root can build with `VITE_BASE=/`. No Supabase variables and no model key belong in this workflow.
 
 ## From free to paid
 
