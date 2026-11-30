@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-11-30T06:09:18.491Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "detail": ""
+  },
+  "text": "### Piece 1: Income and Consumption Distribution Metrics\n* **Source:** World Bank Development Indicators (Indicator `SI.POV.GINI`: South Africa Gini Index) / World Bank *South Africa Economic Update*.\n* **STEEP Tag:** Economic\n* **CLA Layer:** Systemic Structure\n* **Uncertainty:** Because the causal relationship between redistributive fiscal policy and long-term private sector wage growth remains structurally unstable, assigning a probability to specific 2040 Gini coefficient targets is not methodologically sound.\n\n### Piece 2: Youth Labor Force Participation and Expanded Unemployment Baseline\n* **Source:** International Monetary Fund (IMF) *Article IV Consultation Staff Report for South Africa* / Statistics South Africa *Quarterly Labour Force Survey (QLFS)*.\n* **STEEP Tag:** Social\n* **CLA Layer:** Litany\n* **Uncertainty:** I am unsure of the exact net labor absorption rate for 2025–2040 because the causal structure connecting digital platform work, informal sector activity, and formal employment creation is unstable.\n\n### Piece 3: Fiscal Expenditure on Social Grants vs. Tax Base Sustainability\n* **Source:** United Nations SDG Indicators Database (Goal 1: Target 1.3 - Proportion of population covered by social protection floors) / National Treasury Budget Review.\n* **STEEP Tag:** Political\n* **CLA Layer:** Worldview / Discourse\n* **Uncertainty:** Predicting the long-term solvency of an expanded social security net carries high uncertainty, as the surrounding tax-to-GDP dynamics depend on volatile commodity cycles and macro-economic factors with shifting causal structures.\n\n### Piece 4: Carbon Intensity of Exports under Trade Adjustment Mechanisms\n* **Source:** Our World in Data (South Africa: CO₂ and Greenhouse Gas Emissions Profile) / European Union Carbon Border Adjustment Mechanism (CBAM) implementation registries.\n* **STEEP Tag:** Environmental\n* **CLA Layer:** Metaphor / Myth\n* **Uncertainty:** The precise economic impact on South African exports through 2040 cannot be assigned a stable probability due to unpredictable international policy compliance regimes and volatile grid decarbonization rates.\n\n### Piece 5: Municipal Non-Revenue Water and Catchment Infrastructure Integrity\n* **Source:** South African Department of Water and Sanitation *No Drop Report* / World Bank Group *South Africa Country Climate and Development Report (CCDR)*.\n* **STEEP Tag:** Technological\n* **CLA Layer:** Systemic Structure\n* **Uncertainty:** While current municipal water loss rates are documented above 40% nationally, I am unsure of the exact capital delivery timeline for water rehabilitation projects due to unstable local governance and procurement structures.\n\n***\n\n**Classification:** Evidence",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}

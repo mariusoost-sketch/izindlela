@@ -1,5 +1,5 @@
 {
-  "retrievedAt": "2026-11-29T05:54:35.930Z",
+  "retrievedAt": "2026-11-30T06:09:18.491Z",
   "method": "Lagged correlation and a one-variable regression on annual observations. Lags of 0, 1, 2 and 3 years are tried. The lag with the strongest absolute correlation is reported. Beta is the change in the target per one unit of the source, at that lag. The standard error is the ordinary-least-squares error of beta.",
   "minSample": 8,
   "weakCorrelation": 0.25,
