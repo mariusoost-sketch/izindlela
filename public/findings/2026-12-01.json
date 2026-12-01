@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-01T07:12:32.907Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "detail": ""
+  },
+  "text": "Here are five pieces of evidence relevant to a South African inclusive-growth horizon scan through 2040:\n\n### 1. Official and Expanded Youth Unemployment Levels\n* **Source:** Statistics South Africa Quarterly Labour Force Survey (QLFS) & World Bank Development Indicators (South Africa).\n* **STEEP Tag:** Social\n* **CLA Layer:** Litany\n* **Uncertainty:** Unsure of the precise degree to which informal micro-enterprise activity masks survivalist self-employment versus productive trade, as the causal transmission between social safety nets and informal sector expansion remains structurally unstable.\n\n### 2. Fiscal Pressure from Debt-Service Costs versus Social Grant Allocations\n* **Source:** IMF South Africa Article IV Consultation Staff Report & National Treasury Budget Review.\n* **STEEP Tag:** Political\n* **CLA Layer:** Worldview / Discourse\n* **Uncertainty:** The causal link between debt-financed social transfers and domestic consumption multiplier effects is unstable due to shifting macro-fiscal constraints and trade dynamics, preventing a stable probability assignment for long-term fiscal neutrality.\n\n### 3. Grid Availability, Energy Transition Finance, and Carbon Intensity\n* **Source:** World Bank Country Climate and Development Report (CCDR): South Africa & Our World in Data (South Africa Energy Profile).\n* **STEEP Tag:** Environmental\n* **CLA Layer:** Systemic / Social Cause\n* **Uncertainty:** Because global climate finance disbursement timelines and domestic grid-capacity expansion depend on volatile policy and regulatory decisions, the causal structure governing the speed of the decarbonization-job trade-off is not stable.\n\n### 4. Logistics and Freight Network Bottlenecks (Rail and Ports)\n* **Source:** World Bank South Africa Economic Update (Logistics & Growth) & Freight Logistics Roadmap (Government of South Africa).\n* **STEEP Tag:** Economic\n* **CLA Layer:** Systemic / Social Cause\n* **Uncertainty:** The trajectory of private sector participation in state-dominated infrastructure assets involves evolving legal and operational frameworks, making the rate of efficiency recovery unpredictable over a multi-decade horizon.\n\n### 5. Municipal Water Supply Integrity and Catchment Stress\n* **Source:** UN SDG Indicators Database (SDG 6 targets for South Africa) & Department of Water and Sanitation No Drop Report.\n* **STEEP Tag:** Technological\n* **CLA Layer:** Myth / Metaphor\n* **Uncertainty:** Precise localized projections of water security through 2040 cannot be assigned a reliable probability because municipal maintenance failure rates interact unstably with severe weather event frequencies.\n\n***\n\n**Label:** Evidence",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
