@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-03T07:22:24.100Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To address the prospect of widening decent work and shared prosperity in South Africa by 2040, the following five pieces of evidence provide foundational benchmarks for an inclusive-growth scan.\n\n### 1. Labor Market Absorption Rate (Youth)\n*   **Source:** *Quarterly Labour Force Survey (QLFS)*, Statistics South Africa.\n*   **STEEP Tag:** Social.\n*   **CLA Layer:** Litany (the visible trend of unemployment).\n*   **Uncertainty:** I am unsure if current survey methodologies sufficiently capture the expansion of the \"gig\" and informal digital-platform economy, which complicates the definition of \"decent work.\"\n\n### 2. Energy Availability Factor (EAF)\n*   **Source:** *Eskom System Status Reports / Weekly System Status Briefs*.\n*   **STEEP Tag:** Technological / Ecological.\n*   **CLA Layer:** System (the structural constraints on industrial output).\n*   **Uncertainty:** The causal link between EAF improvement and economic growth is currently unstable due to the uncertain pace of grid reform and the integration of decentralized private power generation.\n\n### 3. Gini Coefficient of Consumption (post-tax/transfer)\n*   **Source:** *World Bank Poverty and Equity Data Portal (South Africa Country Profile)*.\n*   **STEEP Tag:** Economic.\n*   **CLA Layer:** Worldview (the prevailing assumption regarding the efficacy of the redistributive state).\n*   **Uncertainty:** I am unsure of the exact figure for 2024 as historical data lags; however, the stability of the relationship between fiscal transfers and poverty reduction is currently volatile due to mounting sovereign debt pressures.\n\n### 4. Water Stress and Catchment Reliability\n*   **Source:** *Department of Water and Sanitation (DWS) - National Water Resource Strategy*.\n*   **STEEP Tag:** Ecological.\n*   **CLA Layer:** System (the physical limits to growth).\n*   **Uncertainty:** The causal structure is not stable, as the interaction between climate change-induced drought and the systemic failure of municipal infrastructure creates non-linear risks that cannot be predicted with a single probability.\n\n### 5. Educational Outcome vs. Skills Demand Mismatch\n*   **Source:** *Department of Higher Education and Training (DHET) - List of Occupations in High Demand*.\n*   **STEEP Tag:** Social / Technological.\n*   **CLA Layer:** Myth/Metaphor (the belief that tertiary education inherently leads to employment).\n*   **Uncertainty:** I am unsure of the extent to which AI-driven labor disruption will alter the \"high demand\" list by 2030, making the long-term projections in this evidence set highly speculative.\n\n***\n\n**Status:** Evidence.",
+  "counts": {
+    "worldBank": 1,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
