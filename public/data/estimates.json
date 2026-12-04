@@ -1,5 +1,5 @@
 {
-  "retrievedAt": "2026-12-03T07:22:24.100Z",
+  "retrievedAt": "2026-12-04T05:57:31.606Z",
   "method": "Lagged correlation and a one-variable regression on annual observations. Lags of 0, 1, 2 and 3 years are tried. The lag with the strongest absolute correlation is reported. Beta is the change in the target per one unit of the source, at that lag. The standard error is the ordinary-least-squares error of beta.",
   "minSample": 8,
   "weakCorrelation": 0.25,
@@ -14,9 +14,25 @@
       "proxy": "Secondary enrolment measures access to school, not the quality of the bridge into work. Youth unemployment is the World Bank modelled ILO rate.",
       "probability": null,
       "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
-      "status": "assumed",
-      "reason": "One or both series failed to load, so the working assumption stays in place.",
-      "computed": null
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 3,
+        "r": 0.896,
+        "beta": 0.511,
+        "se": 0.051,
+        "n": 27,
+        "fromYear": 1993,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:SE.SEC.ENRR",
+          "label": "School enrollment, secondary (% gross)"
+        },
+        "target": {
+          "id": "wdi:SL.UEM.1524.ZS",
+          "label": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate)"
+        }
+      }
     },
     {
       "edgeId": "e-energy-invest",
@@ -27,9 +43,25 @@
       "proxy": "Electricity access is connection, not reliability. GDP growth is an outcome, not the investment decision itself.",
       "probability": null,
       "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
-      "status": "assumed",
-      "reason": "One or both series failed to load, so the working assumption stays in place.",
-      "computed": null
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 3,
+        "r": -0.367,
+        "beta": -0.115,
+        "se": 0.058,
+        "n": 27,
+        "fromYear": 1999,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:EG.ELC.ACCS.ZS",
+          "label": "Access to electricity (% of population)"
+        },
+        "target": {
+          "id": "wdi:NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)"
+        }
+      }
     },
     {
       "edgeId": "e-cohort-youth",
@@ -41,8 +73,24 @@
       "probability": null,
       "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
       "status": "assumed",
-      "reason": "One or both series failed to load, so the working assumption stays in place.",
-      "computed": null
+      "reason": "The association in this sample is weak, so the working assumption stays in place. The estimate is still shown.",
+      "computed": {
+        "lagYears": 0,
+        "r": 0.171,
+        "beta": 3.226,
+        "se": 3.237,
+        "n": 35,
+        "fromYear": 1991,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:SP.POP.GROW",
+          "label": "Population growth (annual %)"
+        },
+        "target": {
+          "id": "wdi:SL.UEM.1524.ZS",
+          "label": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate)"
+        }
+      }
     },
     {
       "edgeId": "e-invest-youth",
@@ -53,9 +101,25 @@
       "proxy": "GDP growth stands in for productive investment. Youth unemployment is the modelled ILO rate.",
       "probability": null,
       "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
-      "status": "assumed",
-      "reason": "One or both series failed to load, so the working assumption stays in place.",
-      "computed": null
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 1,
+        "r": -0.415,
+        "beta": -1.199,
+        "se": 0.457,
+        "n": 35,
+        "fromYear": 1991,
+        "toYear": 2025,
+        "source": {
+          "id": "wdi:NY.GDP.MKTP.KD.ZG",
+          "label": "GDP growth (annual %)"
+        },
+        "target": {
+          "id": "wdi:SL.UEM.1524.ZS",
+          "label": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate)"
+        }
+      }
     },
     {
       "edgeId": "e-climate-fiscal",
@@ -95,9 +159,25 @@
       "proxy": "Debt to GDP is not fiscal room, and secondary enrolment is not the mid-skill system.",
       "probability": null,
       "probabilityNote": "Probability withheld. A historical association is not a stable causal structure.",
-      "status": "assumed",
-      "reason": "One or both series failed to load, so the working assumption stays in place.",
-      "computed": null
+      "status": "estimated",
+      "reason": "Reported from the sample. The map keeps its working sign beside this estimate.",
+      "computed": {
+        "lagYears": 0,
+        "r": 0.778,
+        "beta": 0.602,
+        "se": 0.106,
+        "n": 23,
+        "fromYear": 2000,
+        "toYear": 2023,
+        "source": {
+          "id": "imf:GGXWDG_NGDP",
+          "label": "General government gross debt"
+        },
+        "target": {
+          "id": "wdi:SE.SEC.ENRR",
+          "label": "School enrollment, secondary (% gross)"
+        }
+      }
     },
     {
       "edgeId": "e-skills-youth",
