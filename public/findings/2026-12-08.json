@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-08T05:57:24.427Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "detail": ""
+  },
+  "text": "**1. Youth Unemployment and Income Concentration Rates**\n* **Source:** Statistics South Africa, *Quarterly Labour Force Survey (QLFS)* and World Bank *Poverty & Equity Brief: South Africa*.\n* **STEEP Tag:** Economic\n* **CLA Layer:** Litany\n* **Uncertainty:** The structural rate at which the informal economy absorbs displaced formal-sector workers remains uncertain due to persistent measurement gaps in sub-national labor surveys. *(Note: Causal structure is unstable; no probability assigned.)*\n\n**2. Regional Transmission Grid Allocations for the Just Energy Transition**\n* **Source:** Eskom System Operator, *Generation Connection Capacity Assessment (GCCA)* report.\n* **STEEP Tag:** Technological\n* **CLA Layer:** Systemic cause\n* **Uncertainty:** I am unsure of the exact private capital execution rate for grid expansion in the Western and Eastern Cape under the updated Electricity Regulation Act framework.\n\n**3. Ecological Catchment Stress and Municipal Water Security**\n* **Source:** Department of Water and Sanitation (DWS), *National Water and Sanitation Master Plan* and *Blue Drop / No Drop Certification Reports*.\n* **STEEP Tag:** Environmental\n* **CLA Layer:** Systemic cause\n* **Uncertainty:** Non-revenue water losses due to municipal infrastructure degradation introduce severe volatility into regional industrial water-use projections through 2040.\n\n**4. Fiscal Allocation and Coverage Trajectory of Social Transfers**\n* **Source:** National Treasury, Republic of South Africa, *Budget Review* (Chapter on Social Development and Fiscal Framework).\n* **STEEP Tag:** Social\n* **CLA Layer:** Worldview / Discourse\n* **Uncertainty:** The long-term fiscal sustainability of expanding income-support mechanisms against a narrow tax base depends on unpredictable macroeconomic growth paths and global debt-servicing costs.\n\n**5. Operational Viability and Audit Standing of Local Governance Structures**\n* **Source:** Auditor-General South Africa (AGSA), *Consolidated General Report on Local Government Audit Outcomes*.\n* **STEEP Tag:** Political\n* **CLA Layer:** Myth / Metaphor\n* **Uncertainty:** Coalition political dynamics at the local municipal level create an unstable causal environment, making predictive modeling of service-delivery stability unreliable.\n\n***\n\n**Classification:** Evidence",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
