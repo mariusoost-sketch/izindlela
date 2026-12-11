@@ -1,13 +1,17 @@
 {
-  "retrievedAt": "2026-12-10T06:44:32.081Z",
+  "retrievedAt": "2026-12-11T06:33:58.011Z",
   "failures": [
-    {
-      "source": "UN SDG SL_TLF_UEM",
-      "error": "no observations"
-    },
     {
       "source": "World Bank EN.ATM.CO2E.PC",
       "error": "no observations"
+    },
+    {
+      "source": "UN SDG SI_POV_DAY1",
+      "error": "The operation was aborted due to timeout"
+    },
+    {
+      "source": "UN SDG SL_TLF_UEM",
+      "error": "The operation was aborted due to timeout"
     }
   ],
   "series": [
@@ -1708,46 +1712,6 @@
         {
           "year": 2025,
           "value": 78.4
-        }
-      ]
-    },
-    {
-      "id": "sdg:SI_POV_DAY1",
-      "source": "UN SDG",
-      "code": "SI_POV_DAY1",
-      "name": "Proportion of population below international poverty line (%)",
-      "unit": "%",
-      "steep": "social",
-      "note": "Share of people below the international poverty line, UN SDG series for South Africa.",
-      "href": "https://unstats.un.org/sdgs/dataportal",
-      "points": [
-        {
-          "year": 1993,
-          "value": 44.6
-        },
-        {
-          "year": 2000,
-          "value": 47.9
-        },
-        {
-          "year": 2005,
-          "value": 40.7
-        },
-        {
-          "year": 2008,
-          "value": 37
-        },
-        {
-          "year": 2010,
-          "value": 27.8
-        },
-        {
-          "year": 2014,
-          "value": 27.9
-        },
-        {
-          "year": 2022,
-          "value": 17.4
         }
       ]
     },
