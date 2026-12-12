@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-12T06:24:45.936Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "detail": ""
+  },
+  "text": "Here are five pieces of evidence an inclusive-growth scan for South Africa should monitor:\n\n---\n\n### 1. Official vs. Expanded Unemployment Trends\n* **Source:** Statistics South Africa, *Quarterly Labour Force Survey (QLFS)*.\n* **STEEP Tag:** Economic\n* **CLA Layer:** Litany\n* **Uncertainty:** Long-term formal sector labor absorption remains unpredictable over a 15-year horizon because the causal relationship between service-sector growth and low-skilled employment demand is unstable.\n\n### 2. Just Energy Transition Implementation and Grid Capacity\n* **Source:** Presidential Climate Commission, *Just Energy Transition Investment Plan (JET-IP)*.\n* **STEEP Tag:** Environmental\n* **CLA Layer:** Systemic Structure\n* **Uncertainty:** Probability cannot be assigned to grid restoration timelines because political alignment across energy sector governance remains institutionally unstable.\n\n### 3. Fiscal Headroom for Social Safety Nets\n* **Source:** National Treasury of South Africa, *Budget Review* (Fiscal Framework).\n* **STEEP Tag:** Political\n* **CLA Layer:** Worldview / Discourse (Fiscal restraint vs. constitutional rights to social protection)\n* **Uncertainty:** Long-term tax base elasticity under prolonged low GDP growth remains highly uncertain.\n\n### 4. Bulk Water Infrastructure Deficits and Ecological Stress\n* **Source:** Department of Water and Sanitation, *National Water and Sanitation Master Plan*.\n* **STEEP Tag:** Environmental\n* **CLA Layer:** Myth / Metaphor (The implicit narrative of inexhaustible natural resource supply)\n* **Uncertainty:** The combined effect of localized climate shifts and municipal asset deterioration lacks a stable predictive causal model.\n\n### 5. Spatial Mismatch and Commuter Transport Burden\n* **Source:** World Bank, *South Africa Economic Update* (Spatial Dynamics and Growth).\n* **STEEP Tag:** Social\n* **CLA Layer:** Systemic Structure\n* **Uncertainty:** I am unsure of the exact national average proportion of disposable income currently consumed by transit across all informal settlements, as municipal data collection methods vary widely.\n\n---\n\n**Label:** Evidence",
+  "counts": {
+    "worldBank": 3,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
