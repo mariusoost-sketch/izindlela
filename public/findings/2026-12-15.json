@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-15T06:33:23.835Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "detail": ""
+  },
+  "text": "Here are five traceable pieces of evidence for the Izindlela foresight scan on South African inclusive growth:\n\n### 1. Expanded Unemployment and Youth Labor Force Inactivity\n* **Source:** Statistics South Africa, *Quarterly Labour Force Survey (QLFS)* (specifically the expanded definition of unemployment, including discouraged work-seekers).\n* **STEEP Tag:** Economic\n* **CLA Layer:** Litany\n* **Uncertainty Sentence:** The causal structure connecting informal work, platform gigs, and official inactivity rates is unstable, making long-term statistical projections of structural labor absorption unreliable.\n\n### 2. Post-Transfer Income Inequality Metrics\n* **Source:** World Bank Group, *South Africa Economic Update* / World Development Indicators (Gini index based on consumption and income post-social transfers).\n* **STEEP Tag:** Social\n* **CLA Layer:** Systemic / Social Causes\n* **Uncertainty Sentence:** I am unsure of the precise current Gini figure due to lag times in combining official survey data with non-captured wealth transfers and spatial wage disparities.\n\n### 3. Grid Readiness and Coal Community Transition Performance\n* **Source:** Presidential Climate Commission (PCC), *Just Energy Transition Investment Plan (JET-IP) Quarterly Monitoring Reports*.\n* **STEEP Tag:** Environmental\n* **CLA Layer:** Worldview / Discourse (the tension between the \"developmental coal state\" and the \"green modernizer\" paradigm).\n* **Uncertainty Sentence:** The causal link between green capital inflows and net decent job creation in Mpumalanga is structurally unstable due to unquantified municipal grid constraints and shifting energy procurement rules.\n\n### 4. Fiscal Debt Service Costs vs. Social Safety Net Expenditure\n* **Source:** International Monetary Fund (IMF), *South Africa Article IV Consultation Staff Report* / South African National Treasury *Budget Review*.\n* **STEEP Tag:** Political\n* **CLA Layer:** Myth / Metaphor (the narrative of the \"caring social compact state\" colliding with the \"fiscal cliff\").\n* **Uncertainty Sentence:** No reliable probability can be assigned to fiscal stability past 2030 because electoral coalition dynamics continuously alter baseline agreements on permanent social grants.\n\n### 5. Rural and Periphery Broadband Access and Digital Literacy Rates\n* **Source:** International Telecommunication Union (ITU), *World Telecommunication/ICT Indicators Database* combined with Stats SA *General Household Survey*.\n* **STEEP Tag:** Technological\n* **CLA Layer:** Systemic / Social Causes\n* **Uncertainty Sentence:** Rapid technological shifts in generative AI and platform work prevent stable forecasting of whether localized connectivity translates into decent wages or precarious underemployment.\n\n---\n**Label: Evidence**",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
