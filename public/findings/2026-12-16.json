@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-16T05:38:03.084Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To assess the trajectory of South Africa’s inclusive growth through 2040, the following indicators provide a baseline for observing structural shifts in the economy, environment, and social fabric.\n\n### 1. Energy Availability Factor (EAF) of Eskom’s Fleet\n*   **Source:** Eskom Data Portal (Weekly System Status Report).\n*   **STEEP:** Technological/Environmental.\n*   **CLA Layer:** Litany (Systemic performance).\n*   **Uncertainty:** It is unclear if the current trend toward decentralized private generation will be recorded as a sustained improvement in grid stability or a fragmented decoupling of the industrial base.\n\n### 2. The Expanded Unemployment Rate (Youth Cohort: 15–24)\n*   **Source:** Statistics South Africa (Quarterly Labour Force Survey).\n*   **STEEP:** Social.\n*   **CLA Layer:** Systemic (Structural economic barriers).\n*   **Uncertainty:** I am unsure if the current figure accurately captures the size of the \"discouraged work-seeker\" population or the extent of the informal \"gig\" economy not fully reflected in traditional surveys.\n\n### 3. Water Stress Index (Sectoral Allocation)\n*   **Source:** Department of Water and Sanitation (Blue Drop / Green Drop Reports).\n*   **STEEP:** Environmental.\n*   **CLA Layer:** Worldview (Resource scarcity vs. developmental mandate).\n*   **Uncertainty:** The causal link between municipal infrastructure decay and total system failure is not stable, as local outcomes vary significantly by municipality and cannot be projected linearly.\n\n### 4. Real Per Capita Income Growth vs. Gini Coefficient\n*   **Source:** World Bank Open Data (South Africa Country Profile).\n*   **STEEP:** Economic.\n*   **CLA Layer:** Myth/Metaphor (The promise of the \"growth-redistribution\" nexus).\n*   **Uncertainty:** I am unsure if the historical correlation between GDP growth and Gini reduction remains valid in an era of rapid AI-driven automation and potential labor displacement.\n\n### 5. Net Foreign Direct Investment (FDI) inflows into Green Hydrogen and Minerals for Energy Transition\n*   **Source:** South African Reserve Bank (Quarterly Bulletin).\n*   **STEEP:** Economic/Technological.\n*   **CLA Layer:** Systemic (Global integration).\n*   **Uncertainty:** It is not stable to project future inflows based on current commitments, as global capital appetite is highly sensitive to geopolitical shifts and domestic regulatory policy changes.\n\n***\n\n**Evidence.**",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
