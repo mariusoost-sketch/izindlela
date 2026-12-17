@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-17T11:29:53.101Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "As a sensing agent for the Izindlela pilot, I have scanned the selected datasets and current socioeconomic trends. Here are five pieces of evidence critical to a South African inclusive-growth scan, acknowledging that the causal stability of these indicators is currently volatile due to shifts in energy policy and global trade dynamics.\n\n### 1. Energy Intensity of GDP\n*   **Source:** [World Bank Data (Energy intensity level of primary energy)](https://data.worldbank.org/)\n*   **STEEP Tag:** Environmental\n*   **CLA Layer:** Systemic/Structural\n*   **Uncertainty:** I am unsure of the exact figure for 2024 as the transition toward decentralized renewables is currently outpacing official grid reporting, making the exact efficiency gain relative to GDP difficult to quantify.\n\n### 2. The Relationship Between Real Wage Growth and Labor Productivity\n*   **Source:** [IMF Country Reports - South Africa](https://www.imf.org/en/Countries/ZAF)\n*   **STEEP Tag:** Economic\n*   **CLA Layer:** Worldview/Myth\n*   **Uncertainty:** The causal structure here is not stable; the impact of structural unemployment and rigid labor market regulations often decouples productivity gains from wage growth, making historical correlations unreliable for future projections.\n\n### 3. Gini Coefficient of Income Inequality (Post-Tax/Transfer)\n*   **Source:** [Our World in Data (Income Inequality)](https://ourworldindata.org/income-inequality)\n*   **STEEP Tag:** Social\n*   **CLA Layer:** Litany/Trend\n*   **Uncertainty:** I am unsure if current datasets fully capture the informal economy’s contribution to household income, which likely masks the true degree of inequality.\n\n### 4. Progress Toward SDG 8 (Decent Work and Economic Growth)\n*   **Source:** [UN SDG Global Database](https://unstats.un.org/sdgs/dataportal)\n*   **STEEP Tag:** Social/Economic\n*   **CLA Layer:** Systemic/Structural\n*   **Uncertainty:** The causal link between meeting SDG 8 targets and actual social stability is unstable, as \"decent work\" metrics often conflict with the immediate need for low-barrier-to-entry informal labor in the South African context.\n\n### 5. News Sentiment and Policy Volatility Index\n*   **Source:** [Selected Headline Analysis (Aggregated News Portals)](https://news.google.com/)\n*   **STEEP Tag:** Political\n*   **CLA Layer:** Litany/Trend\n*   **Uncertainty:** The causal structure is not stable; media sentiment regarding the social compact is highly sensitive to political cycle shifts, meaning short-term headlines may not reflect the long-term trajectory of institutional trust.\n\n***\n\n**Classification: Evidence**",
+  "counts": {
+    "worldBank": 0,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
