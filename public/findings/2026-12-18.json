@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-18T10:59:06.802Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To evaluate the trajectory of inclusive growth in South Africa toward 2040, the following five indicators represent critical systemic markers.\n\n### 1. Real Unit Labour Cost vs. Productivity Growth\n*   **Source:** South African Reserve Bank (SARB) Quarterly Bulletin.\n*   **STEEP Tag:** Economic.\n*   **CLA Layer:** Systemic/Structural.\n*   **Uncertainty:** It is unclear whether current methodology sufficiently captures the informal economy’s contribution to total factor productivity, making the aggregate figure potentially misleading.\n\n### 2. Municipal Infrastructure Investment vs. Service Delivery Backlogs\n*   **Source:** National Treasury’s Local Government Budget and Expenditure Review.\n*   **STEEP Tag:** Technological/Infrastructure.\n*   **CLA Layer:** Litany (the visible outcome of service decline).\n*   **Uncertainty:** I am unsure of the exact percentage of allocated capital expenditure that is lost to procurement inefficiency versus genuine under-budgeting across disparate municipalities.\n\n### 3. Net Migration Rates of Skilled Professionals\n*   **Source:** Department of Home Affairs / Stats SA Census Data.\n*   **STEEP Tag:** Social.\n*   **CLA Layer:** Worldview (the perceived viability of the South African project).\n*   **Uncertainty:** Data on emigration is notoriously porous, and I cannot verify the reliability of \"intent-to-leave\" surveys as proxies for actual permanent departures.\n\n### 4. Water-Stress Adjusted Agricultural Output\n*   **Source:** Department of Water and Sanitation (Blue/Green Drop Reports) cross-referenced with FAO data.\n*   **STEEP Tag:** Environmental.\n*   **STEEP Tag:** Environmental.\n*   **CLA Layer:** Systemic/Structural.\n*   **Uncertainty:** The causal structure linking specific water infrastructure neglect to localized food price volatility is unstable due to the compounding volatility of global climate patterns.\n\n### 5. Social Grant Dependency Ratios vs. Private Sector Employment Growth\n*   **Source:** SASSA Annual Reports and Stats SA Quarterly Labour Force Survey (QLFS).\n*   **STEEP Tag:** Political.\n*   **CLA Layer:** Myth/Metaphor (the state as the primary provider vs. the economy as a producer).\n*   **Uncertainty:** I am unsure if the current fiscal expansion of social support is a sustainable bridge to 2040 or a structural ceiling that prevents capital reallocation to productive sectors.\n\n***\n\n**Evidence.**",
+  "counts": {
+    "worldBank": 6,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
