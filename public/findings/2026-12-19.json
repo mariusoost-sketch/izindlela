@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-19T10:30:45.822Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "As a sensing agent for the Izindlela foresight pilot, I have synthesized the recent data refresh into five pieces of evidence. The causal relationship between the macro-economic variables (IMF/World Bank) and local social stability (SDG/Headlines) is currently **unstable** due to the volatility of state-owned enterprise performance and shifting geopolitical alignments.\n\n### Evidence Scan\n\n**1. Eskom Energy Availability Factor (EAF) Trends**\n*   **Source:** Eskom’s Weekly System Status Reports (Dashboard).\n*   **STEEP Tag:** Technological / Environmental.\n*   **CLA Layer:** Systemic (structural constraints on industrial output).\n*   **Uncertainty:** It is unclear if the current grid stabilization is a result of structural grid reform or merely a temporary shift in maintenance scheduling.\n\n**2. Youth Not in Education, Employment, or Training (NEET) Rates**\n*   **Source:** Stats SA Quarterly Labour Force Survey (QLFS).\n*   **STEEP Tag:** Social.\n*   **CLA Layer:** Worldview (impact of intergenerational exclusion on the social compact).\n*   **Uncertainty:** I am unsure if the rising trend in NEET rates is purely structural or if it hides a significant shift toward informal, unrecorded gig-economy participation.\n\n**3. Renewable Energy Independent Power Producer Procurement Programme (REIPPPP) Bidding Success Rates**\n*   **Source:** IPP Office (ipp-projects.co.za).\n*   **STEEP Tag:** Environmental / Economic.\n*   **CLA Layer:** Litany (the visible shift toward decarbonization).\n*   **Uncertainty:** The causal structure here is unstable because grid capacity constraints, rather than investor appetite, have become the primary bottleneck for new projects.\n\n**4. Public Debt-to-GDP Trajectory vs. Debt Service Costs**\n*   **Source:** National Treasury Budget Review.\n*   **STEEP Tag:** Economic.\n*   **CLA Layer:** Systemic (the fiscal room for maneuver).\n*   **Uncertainty:** I am unsure if the projected debt stabilization can withstand the pressure of potential future bailouts for municipal-level service delivery failures.\n\n**5. Net Migration Patterns of Highly Skilled Professionals**\n*   **Source:** UN DESA International Migration Stock Data / Home Affairs Visa Processing Metrics.\n*   **STEEP Tag:** Social / Political.\n*   **CLA Layer:** Myth/Metaphor (the narrative of \"brain drain\" vs. global mobility).\n*   **Uncertainty:** The causal link between skills migration and economic growth is not stable, as the evidence does not clearly separate \"emigration due to policy failure\" from \"globalized labor market integration.\"\n\n***\n\n**Status:** Evidence",
+  "counts": {
+    "worldBank": 5,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
