@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-20T10:38:38.437Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To address the question of broadening decent work and shared prosperity within ecological and social constraints in South Africa, the following evidence should be monitored.\n\n**1. The Electricity Availability Factor (EAF) of the Eskom fleet**\n*   **Source:** Eskom Data Portal (Weekly System Status Report).\n*   **STEEP Tag:** Technological / Environmental.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** It is unclear whether current improvements in EAF are due to permanent structural maintenance gains or temporary deferment of long-term capital refurbishment risks.\n\n**2. Real Average Wage vs. Labour Productivity Growth**\n*   **Source:** South African Reserve Bank (SARB) Quarterly Bulletin.\n*   **STEEP Tag:** Economic.\n*   **CLA Layer:** Worldview.\n*   **Uncertainty:** I am unsure if the widening gap between stagnant real wages and productivity can be reconciled without a fundamental shift in the collective bargaining architecture.\n\n**3. Net Public Debt-to-GDP Ratio**\n*   **Source:** National Treasury (Budget Review documents).\n*   **STEEP Tag:** Economic / Political.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** The causal structure is currently unstable due to high sensitivity to fluctuating global interest rates and shifting sovereign credit risk perceptions.\n\n**4. NEET (Not in Education, Employment, or Training) Rates for Youth aged 15-24**\n*   **Source:** Statistics South Africa (Quarterly Labour Force Survey).\n*   **STEEP Tag:** Social.\n*   **CLA Layer:** Litany (the raw trend).\n*   **Uncertainty:** I cannot confirm if the persistence of these rates indicates a permanent scarring effect on the labor market or a lag in the efficacy of vocational training pivots.\n\n**5. Water Stress Index for Key Industrial Hubs (e.g., Gauteng/eThekwini)**\n*   **Source:** Department of Water and Sanitation (Integrated Vaal River System status reports).\n*   **STEEP Tag:** Environmental.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** It is unclear whether existing infrastructure leakage rates are being offset by water-efficiency mandates or if we are approaching a \"day zero\" tipping point for industrial activity.\n\n*Note: As this environment is characterized by complex, non-linear feedback loops between energy, water, and fiscal policy, any probability assignments are unstable and therefore omitted.*\n\n**Evidence**",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
