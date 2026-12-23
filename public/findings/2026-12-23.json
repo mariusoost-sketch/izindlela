@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-23T12:02:58.764Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To assess the conditions for widening decent work and shared prosperity in South Africa by 2040, the following five indicators provide a baseline for the structural health of the economy and social cohesion.\n\n### 1. Energy Availability Factor (EAF) of Eskom’s Fleet\n*   **Source:** Eskom Data Portal (Weekly System Status Reports)\n*   **STEEP Tag:** Technological / Economic\n*   **CLA Layer:** Litany (Systemic Performance)\n*   **Uncertainty:** It is unclear if the current recovery in EAF is a result of structural maintenance improvements or a temporary reduction in demand due to economic stagnation.\n\n### 2. The Gini Coefficient of Consumption (post-tax/transfer)\n*   **Source:** World Bank Poverty and Inequality Platform (South Africa Country Profile)\n*   **STEEP Tag:** Social\n*   **CLA Layer:** Worldview (Distributional Justice)\n*   **Uncertainty:** Since the last official household income survey, the impact of informal sector growth on consumption inequality remains statistically volatile and poorly tracked.\n\n### 3. Water Stress and Catchment Reliability Index\n*   **Source:** Department of Water and Sanitation (Blue Drop / No Drop Reports)\n*   **STEEP Tag:** Environmental\n*   **CLA Layer:** Litany (Resource Base)\n*   **Uncertainty:** The causal structure between municipal infrastructure collapse and water security is unstable, making it difficult to project which specific catchments will reach a \"point of no return\" by 2040.\n\n### 4. Youth Not in Education, Employment, or Training (NEET) Rate\n*   **Source:** Stats SA (Quarterly Labour Force Survey)\n*   **STEEP Tag:** Social / Economic\n*   **CLA Layer:** System (Generational Mobility)\n*   **Uncertainty:** I am unsure if the current NEET figures accurately capture the scale of the \"gig\" and digital-platform economy participation, which may be masking latent employment trends.\n\n### 5. Sovereign Debt-to-GDP Trajectory vs. Capital Investment Rate\n*   **Source:** National Treasury (Budget Review) / IMF World Economic Outlook Database\n*   **STEEP Tag:** Economic / Political\n*   **CLA Layer:** System (Fiscal Sustainability)\n*   **Uncertainty:** The causal link between debt servicing costs and the erosion of public infrastructure investment is highly unstable, as it is heavily contingent on shifting global interest rate environments.\n\n***\n\n**Evidence.**",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
