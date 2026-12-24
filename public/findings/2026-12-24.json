@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-24T12:12:15.905Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To evaluate the conditions for widening decent work and shared prosperity in South Africa by 2040, the following evidence highlights the structural tensions between growth, labor, and ecology.\n\n### 1. Energy Availability vs. Industrial Decarbonization\n*   **Source:** Eskom’s *Generation Operational Statistics* (Weekly System Status Report).\n*   **STEEP:** Technical / Environmental.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** It is unclear if the current rate of grid expansion and distributed generation is sufficient to maintain baseload capacity while decommissioning coal-fired plants without triggering further economic contraction.\n\n### 2. Labor Market Absorption of Low-Skilled Youth\n*   **Source:** Statistics South Africa’s *Quarterly Labour Force Survey (QLFS)*.\n*   **STEEP:** Social / Economic.\n*   **CLA Layer:** Litany.\n*   **Uncertainty:** I am unsure if the structural mismatch between the national education output and the shifting requirements of the Fourth Industrial Revolution can be bridged within two decades.\n\n### 3. Fiscal Sustainability and Debt-to-GDP Trajectory\n*   **Source:** National Treasury’s *Budget Review*.\n*   **STEEP:** Economic / Political.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** The causal link between austerity measures and long-term developmental growth is highly unstable, as international market volatility frequently overrides internal policy intent.\n\n### 4. Water Security and Ecological Constraints\n*   **Source:** Department of Water and Sanitation’s *Blue Drop / Green Drop Reports*.\n*   **STEEP:** Environmental.\n*   **CLA Layer:** Worldview.\n*   **Uncertainty:** I do not have a confirmed figure on the exact date of \"Day Zero\" for specific critical industrial hubs, as this is dependent on both municipal infrastructure maintenance and unpredictable climate-driven rainfall patterns.\n\n### 5. Informal Sector Resilience and Social Protection\n*   **Source:** *South African Social Security Agency (SASSA) Annual Report*.\n*   **STEEP:** Social.\n*   **CLA Layer:** Myth/Metaphor.\n*   **Uncertainty:** It is uncertain whether the transition from a crisis-era social relief grant to a permanent basic income support system is fiscally viable without fundamentally restructuring the tax base.\n\n***\n\n*Note: Causal structures across these areas are currently unstable due to high levels of political volatility and the accelerating, non-linear effects of climate change. Consequently, no probabilities are assigned.*\n\n**Evidence**",
+  "counts": {
+    "worldBank": 4,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
