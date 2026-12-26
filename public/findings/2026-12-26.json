@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-26T11:30:17.623Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To address the conditions necessary for South Africa to widen decent work and shared prosperity, a scan must integrate indicators of systemic health, economic friction, and resource constraints.\n\nHere are five pieces of evidence for the scan:\n\n**1. Eskom Energy Availability Factor (EAF) Trends**\n*   **Source:** Eskom Data Portal (Weekly System Status Report).\n*   **STEEP Tag:** Technological / Environmental.\n*   **CLA Layer:** Systemic (structural reliance on aging, carbon-intensive infrastructure).\n*   **Uncertainty:** It is unclear if the recent slight improvements in EAF represent a sustained recovery or a temporary reprieve before mid-life decommissioning cycles accelerate.\n\n**2. South African Labour Market QLFS (Expanded Unemployment Rate)**\n*   **Source:** Statistics South Africa (Quarterly Labour Force Survey).\n*   **STEEP Tag:** Social / Economic.\n*   **CLA Layer:** Worldview (the disconnect between education outcomes and industrial labour demand).\n*   **Uncertainty:** I am unsure of the exact figure for the informal sector growth contribution, as the QLFS often struggles to capture the nuance of survivalist vs. entrepreneurial micro-activity.\n\n**3. Transnet Freight Rail Performance Metrics (Volumes moved vs. Nameplate capacity)**\n*   **Source:** Transnet Integrated Report / Port Regulator of South Africa.\n*   **STEEP Tag:** Economic / Technological.\n*   **CLA Layer:** Systemic (the bottleneck of state-owned logistics in global trade).\n*   **Uncertainty:** The causal link between rail performance and mining-sector GDP growth is unstable due to current global commodity price volatility and fluctuating demand from key trade partners.\n\n**4. Municipal Financial Viability (Number of municipalities in financial distress)**\n*   **Source:** National Treasury (Local Government Revenue and Expenditure Reports).\n*   **STEEP Tag:** Political / Social.\n*   **CLA Layer:** Litany (the visible collapse of basic service delivery as a proxy for governance).\n*   **Uncertainty:** I cannot confirm the total number of \"bankrupt\" municipalities with precision, as many local governments provide incomplete or delayed reporting to the Treasury.\n\n**5. Water Stress Index for Industrial Zones (e.g., Vaal/Orange River Basin)**\n*   **Source:** Department of Water and Sanitation (Blue Drop/Green Drop Reports).\n*   **STEEP Tag:** Environmental.\n*   **CLA Layer:** Systemic (the physical limit to industrial and residential expansion).\n*   **Uncertainty:** Climate model projections for 2040 in the South African interior vary significantly regarding rainfall variability, making it difficult to set a stable threshold for water-intensity in future manufacturing.\n\n***\n\n**Evidence.**",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}

@@ -1,12 +1,12 @@
 {
-  "retrievedAt": "2026-12-25T11:58:48.142Z",
+  "retrievedAt": "2026-12-26T11:30:17.623Z",
   "failures": [
     {
-      "source": "UN SDG SL_TLF_UEM",
+      "source": "World Bank EN.ATM.CO2E.PC",
       "error": "no observations"
     },
     {
-      "source": "World Bank EN.ATM.CO2E.PC",
+      "source": "UN SDG SL_TLF_UEM",
       "error": "no observations"
     }
   ],
