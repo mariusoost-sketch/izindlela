@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-27T11:38:41.388Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash",
+    "detail": ""
+  },
+  "text": "Here are five pieces of evidence for the South African inclusive-growth foresight scan:\n\n1. **South Africa Youth Unemployment and Informal Sector Absorption Rates**\n   * **Source a person could check:** Statistics South Africa *Quarterly Labour Force Survey (QLFS)* / World Bank Open Data (Indicator SL.UEM.1524.ZS).\n   * **STEEP tag:** Economic\n   * **CLA layer:** Systemic Structure\n   * **Sentence of uncertainty:** The causal structure linking informal market growth to long-term poverty alleviation is unstable due to volatile local regulatory enforcement and shifting labor mobility patterns, making future probability assignments unreliable.\n\n2. **Income Concentration and Gini Coefficient Baseline**\n   * **Source a person could check:** Our World in Data (*Income Inequality: South Africa Gini Index*) cross-referenced with World Bank SDG 10 Data Monitor.\n   * **STEEP tag:** Social\n   * **CLA layer:** Worldview / Discourse\n   * **Sentence of uncertainty:** I am unsure of the exact current wealth-tier capture percentage because household survey methodologies systematically under-report top-end capital gains and informal income transfers.\n\n3. **Just Energy Transition Investment (JET-IP) Execution vs. Coal Dependency**\n   * **Source a person could check:** South African Presidential Climate Commission (PCC) *JET-IP Quarterly Progress Reports* / IMF Article IV Consultation on South Africa.\n   * **STEEP tag:** Environmental\n   * **CLA layer:** Systemic Structure\n   * **Sentence of uncertainty:** Long-term grid decarbonization trajectories remain non-quantifiable due to regulatory instability around municipal energy wheeling and unresolved Eskom debt transfers.\n\n4. **Fiscal Sustainability of Social Protection Grants**\n   * **Source a person could check:** National Treasury *Budget Review* (Statistical Tables: Expenditure on Social Protection) / UN SDG Indicator 1.3.1 Database.\n   * **STEEP tag:** Political\n   * **CLA layer:** Myth / Metaphor\n   * **Sentence of uncertainty:** The net impact of a permanent social relief expansion on sovereign borrowing costs cannot be calculated with a stable probability because commodity tax windfall volatility disrupts 10-year fiscal forecasting.\n\n5. **Municipal Water Infrastructure Deficits and Resource Extraction Demands**\n   * **Source a person could check:** Department of Water and Sanitation *No Drop / Blue Drop Reports* / Our World in Data (*Annual Freshwater Withdrawals - South Africa*).\n   * **STEEP tag:** Environmental\n   * **CLA layer:** Litany\n   * **Sentence of uncertainty:** I am unsure of the precise nationwide percentage of non-revenue water lost to infrastructure leakage, as reporting across Category B and C municipalities remains uneven and incomplete.\n\n---\n**Classification:** Evidence",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
