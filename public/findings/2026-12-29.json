@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-29T13:22:27.121Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To address the development of decent work and shared prosperity in South Africa through 2040, the following indicators provide a baseline for assessing structural shifts.\n\n### 1. The Energy Availability Factor (EAF) of Eskom’s Fleet\n*   **Source:** Eskom’s Weekly System Status Reports (available via their website).\n*   **STEEP Tag:** Technological / Environmental.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** It is unclear if the EAF can be decoupled from the rapid decommissioning of coal plants and the speed of grid integration for private renewable energy before 2030.\n\n### 2. The Labour Absorption Rate (by sector)\n*   **Source:** Statistics South Africa (Quarterly Labour Force Survey).\n*   **STEEP Tag:** Economic / Social.\n*   **CLA Layer:** Liturgical (Worldview/Myth).\n*   **Uncertainty:** Whether the South African economy can transition from a mining/commodities-led model to a high-employment services model is not currently supported by data, as the causal link between education policy and labor market demand remains unstable.\n\n### 3. Net Change in \"Green\" Employment vs. \"Brown\" Employment\n*   **Source:** International Labour Organization (ILO) / Just Energy Transition Partnership (JETP) Progress Reports.\n*   **STEEP Tag:** Environmental / Economic.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** I am unsure of the specific number of net jobs created by the JETP, as current projections vary significantly based on assumptions regarding the localisation of renewable supply chains.\n\n### 4. Municipal Revenue Collection and Non-Payment Rates\n*   **Source:** National Treasury (Local Government Revenue and Expenditure Reports).\n*   **STEEP Tag:** Political / Social.\n*   **CLA Layer:** Social/Individual.\n*   **Uncertainty:** The causal relationship between the rising cost of service delivery and the erosion of the social compact is not stable, as historical data shows non-payment is driven by both infrastructure failure and structural political protest.\n\n### 5. Gross Fixed Capital Formation (GFCF) as a percentage of GDP\n*   **Source:** South African Reserve Bank (Quarterly Bulletin).\n*   **STEEP Tag:** Economic.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** While GFCF is a standard metric for growth, the volatility of private sector investment in South Africa makes long-term forecasting of this figure highly unreliable beyond a three-year horizon.\n\n***\n\n**Evidence.**",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
