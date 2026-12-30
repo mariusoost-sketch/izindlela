@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2026-12-30T12:37:31.202Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To assess the feasibility of widening decent work and shared prosperity in South Africa by 2040, the following five indicators provide a baseline for the socio-economic and ecological tension points currently observed.\n\n### 1. Energy Availability and Carbon Intensity\n*   **Source:** Eskom’s \"Generation Operational Statistics\" (Weekly System Status Report).\n*   **STEEP Tag:** Technological/Environmental.\n*   **CLA Layer:** Systemic/Structural.\n*   **Uncertainty:** It is unclear if the current rate of grid diversification can decouple industrial growth from the historical reliance on carbon-intensive baseload capacity.\n\n### 2. The Relationship Between Labour Productivity and Real Wages\n*   **Source:** South African Reserve Bank (SARB) Quarterly Bulletin (Labour Market Statistics).\n*   **STEEP Tag:** Economic.\n*   **CLA Layer:** Worldview/Discourse.\n*   **Uncertainty:** I am unsure if the current output-per-worker figures accurately reflect the informal sector's contribution to the total economy.\n\n### 3. Tax-to-GDP Ratio vs. Social Transfer Dependency\n*   **Source:** National Treasury \"Budget Review\" (Revenue and Expenditure tables).\n*   **STEEP Tag:** Economic/Political.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** The causal link between social grant expansion and the sustainability of the tax base is unstable due to fluctuating commodity price cycles and employment volatility.\n\n### 4. Water Stress and Catchment Reliability\n*   **Source:** Department of Water and Sanitation (DWS) \"National Integrated Water Information System\" (NIWIS).\n*   **STEEP Tag:** Environmental.\n*   **CLA Layer:** Litany (the baseline physical reality).\n*   **Uncertainty:** I cannot confirm the exact impact of climate-induced drought cycles on future agricultural output, as historical rainfall patterns are becoming increasingly unreliable.\n\n### 5. Educational Outcome vs. Skills Mismatch (NEET rate)\n*   **Source:** Stats SA \"Quarterly Labour Force Survey\" (Youth Not in Education, Employment, or Training).\n*   **STEEP Tag:** Social/Educational.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** It is uncertain if the current curriculum alignment is effectively meeting the requirements of the projected digital and green economy sectors by 2040.\n\n***\n\n**Status:** Evidence.",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
