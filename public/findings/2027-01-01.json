@@ -1,0 +1,18 @@
+{
+  "retrievedAt": "2027-01-01T13:28:04.068Z",
+  "label": "Evidence",
+  "llm": {
+    "status": "ok",
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "detail": ""
+  },
+  "text": "To evaluate the prospects for South African inclusive growth through 2040, the following five signals represent critical leverage points or systemic tensions.\n\n**1. The \"Energy-Intensity of Exports\" Ratio**\n*   **Source:** World Bank (South Africa Economic Update: Navigating Global Economic Headwinds).\n*   **STEEP Tag:** Environmental.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** It is unclear if South Africa can decouple its industrial output from coal reliance quickly enough to avoid carbon border adjustment mechanisms (CBAM) that threaten export competitiveness.\n\n**2. Youth Not in Education, Employment, or Training (NEET) Rate**\n*   **Source:** Statistics South Africa (Quarterly Labour Force Survey).\n*   **STEEP Tag:** Social.\n*   **CLA Layer:** Worldview (The \"lost generation\" narrative).\n*   **Uncertainty:** The causal structure here is unstable because the proliferation of AI and digital services may bypass traditional education-to-job pathways, rendering historical correlations between schooling and employment obsolete.\n\n**3. Infrastructure Maintenance-to-CAPEX Ratio (Eskom/Transnet)**\n*   **Source:** National Treasury (Budget Review - Infrastructure reports).\n*   **STEEP Tag:** Technological.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** I am unsure of the exact current figure for the deferred maintenance backlog, as internal accounting transparency varies significantly between state-owned enterprises.\n\n**4. The \"Taxpayer-to-Grant-Recipient\" Dependency Ratio**\n*   **Source:** National Treasury (Estimates of National Expenditure).\n*   **STEEP Tag:** Economic.\n*   **CLA Layer:** Metaphor/Myth (The \"Social Welfare State\" vs. \"Developmental State\").\n*   **Uncertainty:** The causal structure is currently unstable due to the ongoing debate regarding the transition from the Social Relief of Distress (SRD) grant to a Basic Income Grant, which would fundamentally alter fiscal sustainability thresholds.\n\n**5. Water Scarcity and Blue-Economy Stress (Catchment yield vs. industrial demand)**\n*   **Source:** Department of Water and Sanitation (National Water Resource Strategy).\n*   **STEEP Tag:** Environmental.\n*   **CLA Layer:** Systemic.\n*   **Uncertainty:** I am unsure if the current hydrological modeling fully accounts for the cumulative impact of unregulated groundwater extraction by the private sector alongside state-managed irrigation.\n\nEvidence.",
+  "counts": {
+    "worldBank": 10,
+    "sdg": 1,
+    "imf": 3,
+    "owid": 2,
+    "headlines": 8
+  }
+}
